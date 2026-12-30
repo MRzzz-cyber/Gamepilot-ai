@@ -420,7 +420,7 @@ function Player() {
       </header>
       <div className="hero">
         <h1>三角洲行动</h1>
-        <div>账号与陪玩比价助手</div>
+        <div>账号与陪玩俱乐部比价</div>
       </div>
       <div className="panel">
         <nav>
@@ -442,7 +442,7 @@ function Player() {
           <Market />
         </div>
         <div hidden={!club}>
-          <Club />
+          <Club active={club} />
         </div>
       </div>
     </main>

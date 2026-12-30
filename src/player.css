@@ -476,6 +476,262 @@ output {
     font-size: 13px;
   }
 }
+.clubBoard {
+  max-width: 780px;
+  margin: 22px auto 0;
+}
+.clubHead {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+.clubHead p {
+  margin: 4px 0 0;
+  font-size: 13px;
+}
+.refreshBtn {
+  flex: none;
+  border: 1px solid var(--line);
+  background: var(--box);
+  padding: 0 12px;
+  white-space: nowrap;
+  font-size: 13px;
+}
+.spin {
+  animation: gp-spin 1s linear infinite;
+}
+@keyframes gp-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.srcAudit,
+.manualCalc {
+  margin-top: 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--box);
+  padding: 12px 14px;
+}
+.srcAudit summary,
+.manualCalc summary {
+  font-size: 14px;
+  font-weight: 600;
+  align-items: center;
+  max-height: none;
+}
+.srcAudit summary span,
+.manualCalc summary span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.srcList {
+  margin-top: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.srcRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+  font-size: 13px;
+}
+.srcRow div:first-child {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.srcRow span {
+  color: var(--muted);
+  font-size: 12px;
+}
+.srcRow.fail strong {
+  color: #ffcb85;
+}
+.srcMeta {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: none;
+}
+.srcMeta a {
+  color: var(--mint);
+  font-size: 12px;
+  min-height: 32px;
+}
+.clubBoard .risk {
+  max-width: none;
+  margin-top: 14px;
+}
+.clubAlert {
+  margin-top: 14px;
+}
+.clubSkeleton {
+  display: grid;
+  gap: 12px;
+  margin-top: 18px;
+}
+.clubSkeleton div {
+  height: 112px;
+  border-radius: 14px;
+  background: linear-gradient(90deg, #192224 25%, #233033 50%, #192224 75%);
+  background-size: 200% 100%;
+  animation: gp-pulse 1.3s ease infinite;
+}
+@keyframes gp-pulse {
+  from {
+    background-position: 200% 0;
+  }
+  to {
+    background-position: -200% 0;
+  }
+}
+.catChips {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding: 16px 0 4px;
+  scrollbar-width: none;
+}
+.catChips::-webkit-scrollbar {
+  display: none;
+}
+.catChips button {
+  flex: none;
+  min-height: 38px;
+  padding: 0 14px;
+  border: 1px solid var(--line);
+  background: var(--box);
+  color: var(--muted);
+  font-size: 13px;
+}
+.catChips button[aria-pressed="true"] {
+  color: var(--mint);
+  background: #233426;
+  border-color: #8bbd60;
+}
+.clubControls {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin: 10px 0;
+}
+.clubControls select {
+  width: 100%;
+  font-size: 13px;
+  padding: 8px 8px;
+  min-height: 40px;
+}
+.resultMeta {
+  margin: 12px 0 10px;
+}
+.clubCard {
+  gap: 8px;
+}
+.unitBadge {
+  font-size: 12px;
+  color: var(--muted);
+  background: #101617;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 3px 9px;
+  white-space: nowrap;
+}
+.unitBadge.mint {
+  color: var(--mint);
+  border-color: #5b7e3c;
+  background: #1e2c1f;
+  font-weight: 600;
+}
+.clubMeta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.clubName {
+  font-size: 13px;
+  font-weight: 700;
+  color: #e6efed;
+}
+.tag {
+  font-size: 11px;
+  color: var(--muted);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 1px 6px;
+}
+.tag.dim {
+  color: #ffcb85;
+  border-color: #6b5636;
+}
+.clubCard h3 {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.45;
+  color: white;
+}
+.clubFacts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.fact {
+  font-size: 12px;
+  color: #d7e2e0;
+  background: #101617;
+  border-radius: 7px;
+  padding: 2px 8px;
+}
+.fact.strong {
+  color: var(--mint);
+  font-weight: 600;
+}
+.fact.warn {
+  color: #ffcb85;
+}
+.rulesNote {
+  margin: 0;
+  font-size: 12px;
+  color: var(--muted);
+  line-height: 1.5;
+}
+.emptyHint {
+  text-align: center;
+  padding: 24px 0;
+}
+.manualCalc {
+  margin-top: 26px;
+}
+.manualBody {
+  margin-top: 8px;
+}
+@media (max-width: 620px) {
+  .clubHead {
+    flex-wrap: wrap;
+  }
+  .clubControls {
+    gap: 6px;
+  }
+  .clubControls select {
+    font-size: 12px;
+    padding: 6px 4px;
+  }
+  .srcRow {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .clubCard strong {
+    font-size: 22px;
+  }
+}
 @media (prefers-reduced-motion: no-preference) {
   button {
     transition:

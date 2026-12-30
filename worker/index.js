@@ -1362,4 +1362,10 @@ if(url.pathname==='/api/chat'&&request.method==='POST'){let body;try{body=await 
  }
  return json({error:'需求尚未完整解析',status:'needs_clarification',requirements:clarification?.requirements||prior},400);
 }
+if(url.pathname==='/api/clubs'&&request.method==='GET'){
+ const {collectDeltaClubs}=await import('./clubs.js');
+ const refresh=url.searchParams.get('refresh')==='1';
+ const discover=url.searchParams.get('discover')!=='0';
+ return json(await collectDeltaClubs(env,{refresh,discover}));
+}
 if(url.pathname.startsWith('/api/'))return json({error:'接口不存在'},404);return env.ASSETS.fetch(request)}};
