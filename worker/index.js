@@ -666,7 +666,7 @@ const TAO_GAMES={
  '三角洲行动':{base:TAO_DELTA,title:'三角洲行动'},
  '王者荣耀':{base:'https://www.taoshouyou.com/game/wangzherongyao-2256-0-0',title:'王者荣耀'},
  '和平精英':{base:'https://www.taoshouyou.com/game/hepingjingying-6270-0-0',title:'和平精英'},
- 'DNF手游':{base:'https://www.taoshouyou.com/game/dnfshouyou-36020-0-0',title:'地下城与勇士'},
+ 'DNF手游':{base:'https://www.taoshouyou.com/game/dnfshouyou-36020-0-0',title:'DNF手游'},
  '暗区突围':{base:'https://www.taoshouyou.com/game/anqutuwei-27226-0-0',title:'暗区突围'},
  '火影忍者':{base:'https://www.taoshouyou.com/game/huoyingrenzhe-2379-0-0',title:'火影忍者'}
 };
