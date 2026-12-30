@@ -138,16 +138,12 @@ function Market() {
       .toLowerCase()
       .includes(filter.trim().toLowerCase()),
   );
-  const rank = (x) => (x.unavailable ? 2 : x.price > limit ? 1 : 0);
-  results.sort(
-    (a, b) =>
-      rank(a) - rank(b) ||
-      (order === "low"
-        ? a.price - b.price
-        : order === "high"
-          ? b.price - a.price
-          : 0),
-  );
+  // Keep a checked card in place even when its price or availability changes.
+  if (order !== "default") {
+    const listed = new Map(items.map((x) => [x.id, x.price]));
+    const direction = order === "low" ? 1 : -1;
+    results.sort((a, b) => direction * (listed.get(a.id) - listed.get(b.id)));
+  }
   async function search(more = false) {
     const max = more ? limit : Number(budget);
     if (busy || !max) return;
@@ -286,8 +282,8 @@ function Market() {
               onChange={(e) => setOrder(e.target.value)}
             >
               <option value="default">来源顺序</option>
-              <option value="low">价格从低到高</option>
-              <option value="high">价格从高到低</option>
+              <option value="low">原标价从低到高</option>
+              <option value="high">原标价从高到低</option>
             </select>
           </div>
           <input
