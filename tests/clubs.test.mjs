@@ -164,6 +164,35 @@ test("worker routes /api/clubs via dynamic import to keep search tests standalon
   assert.ok(worker.includes("import('./clubs.js')"));
 });
 
+import {
+  filterClubOffers,
+  groupOffersByCategory,
+  sortClubOffers,
+} from "../src/clubFilter.js";
+
+test("club filters keep same-type offers separated, enforce price bands, and sort smoothly", () => {
+  const sample = [
+    { id: "r1", category: "runner", region: "国服", device: "端游/手游", difficulty: "未注明", price: 40, cost_per_1000w: 40 },
+    { id: "e1", category: "escort", region: "国服", device: "端游", difficulty: "机密", price: 1688, guarantee_wan: 15000, cost_per_1000w: 112.5 },
+    { id: "e2", category: "escort", region: "国服", device: "端游", difficulty: "机密", price: 128, guarantee_wan: 788, cost_per_1000w: 162.4 },
+    { id: "e3", category: "escort", region: "国服", device: "端游", difficulty: "绝密", price: 328, guarantee_wan: 1888, cost_per_1000w: 173.7 },
+    { id: "c1", category: "companion", region: "国服", device: "未注明", difficulty: "不限", price: 100 },
+  ];
+
+  // Default filter only shows escort, sorted low-to-high price (never mixing ¥40 runner next to ¥1,688 escort)
+  const escort = sortClubOffers(filterClubOffers(sample, { category: "escort" }), "price_asc");
+  assert.deepEqual(escort.map((x) => x.price), [128, 328, 1688]);
+
+  // Price band + difficulty filters
+  const band = filterClubOffers(sample, { category: "escort", priceBand: "100to300", difficulty: "机密" });
+  assert.deepEqual(band.map((x) => x.id), ["e2"]);
+
+  // "all" groups by category so different types never mix in one grid
+  const groups = groupOffersByCategory(sample, "price_asc");
+  assert.deepEqual(groups.map((g) => g.key), ["escort", "runner", "companion"]);
+  assert.deepEqual(groups[0].items.map((x) => x.price), [128, 328, 1688]);
+});
+
 test("extractOffersFromText strips chat prefixes and ignores generic modifiers as club names", () => {
   const discovered = extractOffersFromText("你好宝宝 这里晚春CLUB 59r保底488w", {
     idPrefix: "auto",

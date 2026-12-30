@@ -13,30 +13,24 @@ import {
   X,
 } from "lucide-react";
 import { hourly } from "./pricing";
-
-const CATEGORIES = [
-  ["all", "全部"],
-  ["escort", "护航保底"],
-  ["experience", "体验单"],
-  ["runner", "跑刀单"],
-  ["companion", "时长陪玩"],
-];
-
-const CAT_LABELS = {
-  escort: "护航保底",
-  experience: "体验单",
-  runner: "跑刀单",
-  companion: "时长陪玩",
-};
+import {
+  CAT_LABELS,
+  CATEGORIES,
+  PRICE_BANDS,
+  filterClubOffers,
+  groupOffersByCategory,
+  sortClubOffers,
+} from "./clubFilter";
 
 const blank = () => ({ amount: "", unit: "hour", count: "", name: "" });
 
+function fmtNum(n) {
+  return "¥" + Number(n).toLocaleString("zh-CN");
+}
+
 function fmtPrice(item) {
-  const base = "¥" + Number(item.price).toLocaleString("zh-CN");
-  const range =
-    item.price_max != null
-      ? `–¥${Number(item.price_max).toLocaleString("zh-CN")}`
-      : "";
+  const base = fmtNum(item.price);
+  const range = item.price_max != null ? `–${fmtNum(item.price_max)}` : "";
   const unit = item.billing_unit === "hour" ? "/h" : "";
   const from = item.price_note?.startsWith("起") ? "起" : "";
   return base + range + from + unit;
@@ -56,6 +50,82 @@ function fmtShortDate(iso) {
     hour: "2-digit",
     minute: "2-digit",
   });
+}
+
+function ClubCard({ item, activePick, pickIdx, disableAdd, onToggle }) {
+  return (
+    <article className="clubCard">
+      <div className="line">
+        <strong>{fmtPrice(item)}</strong>
+        <span
+          className={
+            item.cost_per_1000w != null ? "unitBadge mint" : "unitBadge"
+          }
+        >
+          {item.cost_per_1000w != null
+            ? `≈ ${fmtPer1000w(item.cost_per_1000w)}`
+            : item.price_note ||
+              (item.billing_unit === "hour"
+                ? "按时长计费"
+                : CAT_LABELS[item.category] || "公开报价")}
+        </span>
+      </div>
+
+      <div className="clubMeta">
+        <span className="clubName">{item.club}</span>
+        {item.source_kind === "search_snippet" && (
+          <span className="tag dim">搜索摘要</span>
+        )}
+        <span className="tag">{item.region}</span>
+        {item.device !== "未注明" && <span className="tag">{item.device}</span>}
+        {item.difficulty !== "未注明" && item.difficulty !== "不限" && (
+          <span className="tag">{item.difficulty}</span>
+        )}
+      </div>
+
+      <h3>{item.title}</h3>
+
+      <div className="clubFacts">
+        {item.guarantee_label && (
+          <span className="fact strong">保 {item.guarantee_label}</span>
+        )}
+        {item.team_size && <span className="fact">{item.team_size}</span>}
+        {item.compensation && <span className="fact">{item.compensation}</span>}
+        {item.limit && <span className="fact warn">{item.limit}</span>}
+      </div>
+
+      {item.rules_summary && <p className="rulesNote">{item.rules_summary}</p>}
+
+      <footer>
+        <a
+          href={item.source_url}
+          target="_blank"
+          rel="noreferrer"
+          title={item.source_label}
+        >
+          {item.source_kind === "search_snippet"
+            ? "搜索来源"
+            : item.published_at || "公开来源"}
+          <ArrowUpRight size={15} />
+        </a>
+        <button
+          type="button"
+          disabled={!activePick && disableAdd}
+          aria-pressed={activePick}
+          onClick={onToggle}
+        >
+          {activePick ? (
+            <>
+              <Check size={15} />
+              已选 {"ABC"[pickIdx]}
+            </>
+          ) : (
+            "加入对比"
+          )}
+        </button>
+      </footer>
+    </article>
+  );
 }
 
 function ClubCompare({ items, close }) {
@@ -87,10 +157,24 @@ function ClubCompare({ items, close }) {
     ["俱乐部", (x) => x.club],
     ["服务项目", (x) => x.title],
     ["公开报价", (x) => fmtPrice(x)],
-    ["计费/保底", (x) => (x.billing_unit === "hour" ? "按小时" : x.guarantee_label ? `保 ${x.guarantee_label}` : "按单")],
+    [
+      "计费/保底",
+      (x) =>
+        x.billing_unit === "hour"
+          ? "按小时"
+          : x.guarantee_label
+            ? `保 ${x.guarantee_label}`
+            : "按单",
+    ],
     ["折合/千万保底", (x) => fmtPer1000w(x.cost_per_1000w)],
     ["区服/设备", (x) => `${x.region} · ${x.device}`],
-    ["难度/配置", (x) => [x.difficulty !== "未注明" ? x.difficulty : null, x.team_size].filter(Boolean).join(" · ") || "未注明"],
+    [
+      "难度/配置",
+      (x) =>
+        [x.difficulty !== "未注明" ? x.difficulty : null, x.team_size]
+          .filter(Boolean)
+          .join(" · ") || "未注明",
+    ],
     ["炸单补偿", (x) => x.compensation || "未注明"],
     ["限购说明", (x) => x.limit || "不限/未注明"],
     ["规则要点", (x) => x.rules_summary || "以原页为准"],
@@ -125,7 +209,10 @@ function ClubCompare({ items, close }) {
           </thead>
           <tbody>
             {rows.map(([label, getter]) => (
-              <tr key={label} className={label === "公开报价" ? "priceRow" : undefined}>
+              <tr
+                key={label}
+                className={label === "公开报价" ? "priceRow" : undefined}
+              >
                 <th>{label}</th>
                 {items.map((x) => (
                   <td key={x.id}>{getter(x)}</td>
@@ -256,10 +343,13 @@ export default function Club({ active = true }) {
   const [data, setData] = useState(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  const [category, setCategory] = useState("all");
+  // Default to same-type escort packages sorted low-to-high so prices never look chaotic.
+  const [category, setCategory] = useState("escort");
   const [region, setRegion] = useState("all");
   const [device, setDevice] = useState("all");
-  const [sort, setSort] = useState("cost");
+  const [difficulty, setDifficulty] = useState("all");
+  const [priceBand, setPriceBand] = useState("all");
+  const [sort, setSort] = useState("price_asc");
   const [keyword, setKeyword] = useState("");
   const [limitCount, setLimitCount] = useState(12);
   const [selected, setSelected] = useState([]);
@@ -298,55 +388,82 @@ export default function Club({ active = true }) {
   }, [active]);
 
   const offers = data?.offers || [];
-  const filtered = useMemo(() => {
-    const q = keyword.trim().toLowerCase();
-    const list = offers.filter((item) => {
-      if (category !== "all" && item.category !== category) return false;
-      if (region !== "all" && item.region !== region) return false;
-      if (device !== "all") {
-        if (item.device !== device && item.device !== "端游/手游") return false;
-      }
-      if (q) {
-        const hay = [
-          item.club,
-          item.title,
-          item.region,
-          item.device,
-          item.difficulty,
-          item.guarantee_label,
-          item.compensation,
-          item.rules_summary,
-          item.source_label,
-        ]
-          .filter(Boolean)
-          .join(" ")
-          .toLowerCase();
-        if (!hay.includes(q)) return false;
-      }
-      return true;
-    });
 
-    const out = [...list];
-    out.sort((a, b) => {
-      if (sort === "price_asc") return a.price - b.price;
-      if (sort === "price_desc") return b.price - a.price;
-      if (sort === "guarantee_desc")
-        return (b.guarantee_wan || -1) - (a.guarantee_wan || -1) || a.price - b.price;
-      if (sort === "newest")
-        return String(b.published_at || "").localeCompare(String(a.published_at || ""));
-      // Default: lowest cost per 1000W guarantee first, then hourly/other by price
-      const aHas = a.cost_per_1000w != null;
-      const bHas = b.cost_per_1000w != null;
-      if (aHas && bHas) return a.cost_per_1000w - b.cost_per_1000w;
-      if (aHas !== bHas) return aHas ? -1 : 1;
-      return a.price - b.price;
-    });
-    return out;
-  }, [offers, category, region, device, sort, keyword]);
+  const categoryCounts = useMemo(() => {
+    const map = { all: offers.length };
+    for (const item of offers) {
+      map[item.category] = (map[item.category] || 0) + 1;
+    }
+    return map;
+  }, [offers]);
+
+  const filtered = useMemo(
+    () =>
+      filterClubOffers(offers, {
+        category,
+        region,
+        device,
+        difficulty,
+        priceBand,
+        keyword,
+      }),
+    [offers, category, region, device, difficulty, priceBand, keyword],
+  );
+
+  const sorted = useMemo(
+    () => sortClubOffers(filtered, sort),
+    [filtered, sort],
+  );
+
+  const grouped = useMemo(
+    () => (category === "all" ? groupOffersByCategory(filtered, sort) : []),
+    [category, filtered, sort],
+  );
+
+  const priceSummary = useMemo(() => {
+    if (!filtered.length) return null;
+    const prices = filtered.map((x) => x.price);
+    return { min: Math.min(...prices), max: Math.max(...prices) };
+  }, [filtered]);
 
   const chosen = selected
     .map((id) => offers.find((x) => x.id === id))
     .filter(Boolean);
+
+  const hasExtraFilter =
+    region !== "all" ||
+    device !== "all" ||
+    difficulty !== "all" ||
+    priceBand !== "all" ||
+    keyword.trim() !== "";
+
+  function switchCategory(nextCat) {
+    setCategory(nextCat);
+    setLimitCount(12);
+    if (nextCat === "companion" && (sort === "cost" || sort === "guarantee_desc")) {
+      setSort("price_asc");
+    }
+  }
+
+  function resetFilters() {
+    setRegion("all");
+    setDevice("all");
+    setDifficulty("all");
+    setPriceBand("all");
+    setKeyword("");
+    setSort("price_asc");
+    setLimitCount(12);
+  }
+
+  function togglePick(id) {
+    setSelected((prev) =>
+      prev.includes(id)
+        ? prev.filter((i) => i !== id)
+        : prev.length < 3
+          ? [...prev, id]
+          : prev,
+    );
+  }
 
   function switchCompare(open) {
     if (open) posRef.current = window.scrollY;
@@ -359,6 +476,7 @@ export default function Club({ active = true }) {
   }
 
   const okSources = (data?.sources || []).filter((s) => s.ok).length;
+  const isHourlyTab = category === "companion";
 
   return (
     <section className="clubBoard">
@@ -443,8 +561,24 @@ export default function Club({ active = true }) {
                 key={key}
                 type="button"
                 aria-pressed={category === key}
+                onClick={() => switchCategory(key)}
+              >
+                {label}
+                {categoryCounts[key] != null && (
+                  <small className="chipCount">{categoryCounts[key]}</small>
+                )}
+              </button>
+            ))}
+          </div>
+
+          <div className="priceChips" role="group" aria-label="价格区间">
+            {PRICE_BANDS.map(([key, label]) => (
+              <button
+                key={key}
+                type="button"
+                aria-pressed={priceBand === key}
                 onClick={() => {
-                  setCategory(key);
+                  setPriceBand(key);
                   setLimitCount(12);
                 }}
               >
@@ -453,7 +587,7 @@ export default function Club({ active = true }) {
             ))}
           </div>
 
-          <div className="clubControls">
+          <div className="clubControls four">
             <select
               aria-label="区服筛选"
               value={region}
@@ -479,15 +613,27 @@ export default function Club({ active = true }) {
               <option value="端游">端游</option>
             </select>
             <select
+              aria-label="难度筛选"
+              value={difficulty}
+              onChange={(e) => {
+                setDifficulty(e.target.value);
+                setLimitCount(12);
+              }}
+            >
+              <option value="all">全部难度</option>
+              <option value="机密">机密</option>
+              <option value="绝密">绝密</option>
+            </select>
+            <select
               aria-label="排序方式"
               value={sort}
               onChange={(e) => setSort(e.target.value)}
             >
-              <option value="cost">千万保底成本↑</option>
-              <option value="price_asc">价格从低到高</option>
-              <option value="price_desc">价格从高到低</option>
-              <option value="guarantee_desc">保底从高到低</option>
-              <option value="newest">最新发布优先</option>
+              <option value="price_asc">价格低→高</option>
+              <option value="price_desc">价格高→低</option>
+              {!isHourlyTab && <option value="cost">千万成本低→高</option>}
+              {!isHourlyTab && <option value="guarantee_desc">保底高→低</option>}
+              <option value="newest">最新发布</option>
             </select>
           </div>
 
@@ -502,121 +648,95 @@ export default function Club({ active = true }) {
             }}
           />
 
-          <p className="resultMeta" aria-live="polite">
-            匹配 {filtered.length} 条报价 · 当前显示{" "}
-            {Math.min(filtered.length, limitCount)} 条 · 可选 2–3 条对比
-          </p>
-
-          <div className="grid">
-            {filtered.slice(0, limitCount).map((item) => {
-              const activePick = selected.includes(item.id);
-              const pickIdx = selected.indexOf(item.id);
-              return (
-                <article key={item.id} className="clubCard">
-                  <div className="line">
-                    <strong>{fmtPrice(item)}</strong>
-                    <span
-                      className={
-                        item.cost_per_1000w != null
-                          ? "unitBadge mint"
-                          : "unitBadge"
-                      }
-                    >
-                      {item.cost_per_1000w != null
-                        ? `≈ ${fmtPer1000w(item.cost_per_1000w)}`
-                        : item.price_note ||
-                          (item.billing_unit === "hour"
-                            ? "按时长计费"
-                            : CAT_LABELS[item.category] || "公开报价")}
-                    </span>
-                  </div>
-
-                  <div className="clubMeta">
-                    <span className="clubName">{item.club}</span>
-                    {item.source_kind === "search_snippet" && (
-                      <span className="tag dim">搜索摘要</span>
-                    )}
-                    <span className="tag">{item.region}</span>
-                    {item.device !== "未注明" && (
-                      <span className="tag">{item.device}</span>
-                    )}
-                    {item.difficulty !== "未注明" &&
-                      item.difficulty !== "不限" && (
-                        <span className="tag">{item.difficulty}</span>
-                      )}
-                  </div>
-
-                  <h3>{item.title}</h3>
-
-                  <div className="clubFacts">
-                    {item.guarantee_label && (
-                      <span className="fact strong">保 {item.guarantee_label}</span>
-                    )}
-                    {item.team_size && <span className="fact">{item.team_size}</span>}
-                    {item.compensation && (
-                      <span className="fact">{item.compensation}</span>
-                    )}
-                    {item.limit && <span className="fact warn">{item.limit}</span>}
-                  </div>
-
-                  {item.rules_summary && (
-                    <p className="rulesNote">{item.rules_summary}</p>
-                  )}
-
-                  <footer>
-                    <a
-                      href={item.source_url}
-                      target="_blank"
-                      rel="noreferrer"
-                      title={item.source_label}
-                    >
-                      {item.source_kind === "search_snippet"
-                        ? "搜索来源"
-                        : item.published_at || "公开来源"}
-                      <ArrowUpRight size={15} />
-                    </a>
-                    <button
-                      type="button"
-                      disabled={!activePick && selected.length >= 3}
-                      aria-pressed={activePick}
-                      onClick={() =>
-                        setSelected(
-                          activePick
-                            ? selected.filter((i) => i !== item.id)
-                            : [...selected, item.id],
-                        )
-                      }
-                    >
-                      {activePick ? (
-                        <>
-                          <Check size={15} />
-                          已选 {"ABC"[pickIdx]}
-                        </>
-                      ) : (
-                        "加入对比"
-                      )}
-                    </button>
-                  </footer>
-                </article>
-              );
-            })}
+          <div className="resultBar" aria-live="polite">
+            <span>
+              {category === "all"
+                ? `按服务类型分组 · 共 ${filtered.length} 条报价`
+                : `${CAT_LABELS[category]} · 匹配 ${filtered.length} 条${
+                    priceSummary
+                      ? ` · ${fmtNum(priceSummary.min)}–${fmtNum(priceSummary.max)}${isHourlyTab ? "/h" : ""}`
+                      : ""
+                  }`}
+            </span>
+            {hasExtraFilter && (
+              <button type="button" className="resetLink" onClick={resetFilters}>
+                重置筛选
+              </button>
+            )}
           </div>
 
-          {filtered.length === 0 && (
-            <p className="emptyHint">
-              当前筛选条件下没有报价，可以切换「全部」或清空关键词。
-            </p>
+          {category === "all" ? (
+            grouped.map((group) => (
+              <section key={group.key} className="catGroup">
+                <div className="catGroupHead">
+                  <h3>{group.label}</h3>
+                  <span>
+                    {group.items.length} 条 · {fmtNum(group.minPrice)}–
+                    {fmtNum(group.maxPrice)}
+                    {group.key === "companion" ? "/h" : ""}
+                  </span>
+                </div>
+                <div className="grid">
+                  {group.items.slice(0, 6).map((item) => (
+                    <ClubCard
+                      key={item.id}
+                      item={item}
+                      activePick={selected.includes(item.id)}
+                      pickIdx={selected.indexOf(item.id)}
+                      disableAdd={selected.length >= 3}
+                      onToggle={() => togglePick(item.id)}
+                    />
+                  ))}
+                </div>
+                {group.items.length > 6 && (
+                  <button
+                    type="button"
+                    className="groupMore"
+                    onClick={() => switchCategory(group.key)}
+                  >
+                    查看全部 {group.items.length} 条{group.label} →
+                  </button>
+                )}
+              </section>
+            ))
+          ) : (
+            <>
+              <div className="grid">
+                {sorted.slice(0, limitCount).map((item) => (
+                  <ClubCard
+                    key={item.id}
+                    item={item}
+                    activePick={selected.includes(item.id)}
+                    pickIdx={selected.indexOf(item.id)}
+                    disableAdd={selected.length >= 3}
+                    onToggle={() => togglePick(item.id)}
+                  />
+                ))}
+              </div>
+              {sorted.length > limitCount && (
+                <button
+                  type="button"
+                  className="more"
+                  onClick={() => setLimitCount((n) => n + 12)}
+                >
+                  展开更多报价（剩余 {sorted.length - limitCount} 条）
+                  <ChevronDown size={16} />
+                </button>
+              )}
+            </>
           )}
 
-          {filtered.length > limitCount && (
-            <button
-              type="button"
-              className="more"
-              onClick={() => setLimitCount((n) => n + 12)}
-            >
-              展开更多报价（剩余 {filtered.length - limitCount} 条）
-              <ChevronDown size={16} />
-            </button>
+          {filtered.length === 0 && (
+            <div className="emptyBox">
+              <p className="emptyHint">
+                当前筛选条件下没有报价，可以放宽价格区间或重置筛选。
+              </p>
+              {hasExtraFilter && (
+                <button type="button" className="refreshBtn" onClick={resetFilters}>
+                  清空筛选条件
+                </button>
+              )}
+            </div>
           )}
         </>
       )}

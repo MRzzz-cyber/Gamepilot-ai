@@ -627,11 +627,45 @@ output {
   background: var(--box);
   color: var(--muted);
   font-size: 13px;
+  gap: 4px;
+}
+.chipCount {
+  margin: 0;
+  font-size: 11px;
+  color: inherit;
+  opacity: 0.72;
 }
 .catChips button[aria-pressed="true"] {
   color: var(--mint);
   background: #233426;
   border-color: #8bbd60;
+}
+.priceChips {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  padding: 8px 0 2px;
+  scrollbar-width: none;
+}
+.priceChips::-webkit-scrollbar {
+  display: none;
+}
+.priceChips button {
+  flex: none;
+  min-height: 32px;
+  padding: 0 10px;
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 500;
+  border-radius: 999px;
+}
+.priceChips button[aria-pressed="true"] {
+  color: #101617;
+  background: var(--mint);
+  border-color: var(--mint);
+  font-weight: 700;
 }
 .clubControls {
   display: grid;
@@ -639,14 +673,67 @@ output {
   gap: 8px;
   margin: 10px 0;
 }
+.clubControls.four {
+  grid-template-columns: repeat(4, 1fr);
+}
 .clubControls select {
   width: 100%;
   font-size: 13px;
   padding: 8px 8px;
   min-height: 40px;
 }
-.resultMeta {
+.resultBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
   margin: 12px 0 10px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.resetLink {
+  min-height: 28px;
+  padding: 0 6px;
+  font-size: 12px;
+  color: var(--mint);
+  flex: none;
+}
+.catGroup {
+  margin-top: 18px;
+}
+.catGroupHead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  padding-bottom: 8px;
+  margin-bottom: 10px;
+  border-bottom: 1px solid var(--line);
+}
+.catGroupHead h3 {
+  margin: 0;
+  font-size: 16px;
+  color: white;
+}
+.catGroupHead span {
+  font-size: 12px;
+  color: var(--muted);
+}
+.groupMore {
+  margin-top: 10px;
+  width: 100%;
+  min-height: 40px;
+  border: 1px dashed var(--line);
+  color: var(--mint);
+  font-size: 13px;
+  background: transparent;
+}
+.emptyBox {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 20px 0;
 }
 .clubCard {
   gap: 8px;
@@ -733,12 +820,14 @@ output {
   .clubHead {
     flex-wrap: wrap;
   }
-  .clubControls {
+  .clubControls,
+  .clubControls.four {
+    grid-template-columns: repeat(2, 1fr);
     gap: 6px;
   }
   .clubControls select {
-    font-size: 12px;
-    padding: 6px 4px;
+    font-size: 13px;
+    padding: 6px 8px;
   }
   .srcRow {
     align-items: flex-start;
