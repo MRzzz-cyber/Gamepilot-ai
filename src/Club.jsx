@@ -125,7 +125,7 @@ function ClubCompare({ items, close }) {
           </thead>
           <tbody>
             {rows.map(([label, getter]) => (
-              <tr key={label}>
+              <tr key={label} className={label === "公开报价" ? "priceRow" : undefined}>
                 <th>{label}</th>
                 {items.map((x) => (
                   <td key={x.id}>{getter(x)}</td>
@@ -363,25 +363,25 @@ export default function Club({ active = true }) {
   return (
     <section className="clubBoard">
       <div className="clubHead">
-        <div>
+        <div className="clubTitleRow">
           <h2>全网俱乐部报价</h2>
-          <p aria-live="polite">
-            {busy && !data
-              ? "正在自动采集公开俱乐部与搜索报价…"
-              : data
-                ? `已采集 ${data.club_count} 家俱乐部 · ${data.offer_count} 条报价 · ${okSources} 个有效来源${data.cached ? "（缓存）" : ""} · ${fmtShortDate(data.fetched_at)}`
-                : "自动抓取公开网页、媒体报道与动态中的俱乐部价目表"}
-          </p>
+          <button
+            type="button"
+            className="refreshBtn"
+            disabled={busy}
+            onClick={() => loadClubs(true)}
+          >
+            <RefreshCw size={14} className={busy ? "spin" : ""} />
+            {busy ? "采集中" : "重新采集"}
+          </button>
         </div>
-        <button
-          type="button"
-          className="refreshBtn"
-          disabled={busy}
-          onClick={() => loadClubs(true)}
-        >
-          <RefreshCw size={15} className={busy ? "spin" : ""} />
-          {busy ? "采集中" : "重新采集"}
-        </button>
+        <p aria-live="polite">
+          {busy && !data
+            ? "正在自动采集公开俱乐部与搜索报价…"
+            : data
+              ? `已采集 ${data.club_count} 家俱乐部 · ${data.offer_count} 条报价 · ${okSources} 个有效来源${data.cached ? "（缓存）" : ""} · ${fmtShortDate(data.fetched_at)}`
+              : "自动抓取公开网页、媒体报道与动态中的俱乐部价目表"}
+        </p>
       </div>
 
       {data?.sources?.length > 0 && (

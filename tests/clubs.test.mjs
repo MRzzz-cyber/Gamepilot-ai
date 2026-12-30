@@ -163,3 +163,24 @@ test("worker routes /api/clubs via dynamic import to keep search tests standalon
   assert.ok(worker.includes("'/api/clubs'"));
   assert.ok(worker.includes("import('./clubs.js')"));
 });
+
+test("extractOffersFromText strips chat prefixes and ignores generic modifiers as club names", () => {
+  const discovered = extractOffersFromText("你好宝宝 这里晚春CLUB 59r保底488w", {
+    idPrefix: "auto",
+    source_url: "https://www.sina.cn/news/detail/3.html",
+    source_label: "新浪",
+    source_kind: "direct_page",
+    fetched_at: "2026-12-30T12:00:00Z",
+  });
+  assert.equal(discovered.length, 1);
+  assert.equal(discovered[0].club, "晚春CLUB");
+
+  const generic = extractOffersFromText("三角洲陪玩 纯绿俱乐部 40元/小时 80元/小时", {
+    idPrefix: "gen",
+    source_url: "https://post.smzdm.com/p/demo/",
+    source_label: "smzdm",
+    source_kind: "search_snippet",
+    fetched_at: "2026-12-30T12:00:00Z",
+  });
+  assert.equal(generic.length, 0);
+});

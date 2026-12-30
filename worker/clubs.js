@@ -352,13 +352,23 @@ export function parseShiyuan17173(html, source, fetchedAt) {
 function extractClubName(text, fallback = null) {
   const clean = redactContacts(String(text || '').replace(/#[^#\s]+#/g, ' '));
   const patterns = [
+    /这里\s*([A-Za-z0-9\u4e00-\u9fa5]{2,12}(?:俱乐部|电竞|club|Club|CLUB|互娱))/,
     /([A-Za-z0-9\u4e00-\u9fa5]{2,12}(?:俱乐部|电竞|club|Club|CLUB|互娱))/,
-    /这里([A-Za-z0-9\u4e00-\u9fa5]{2,10}(?:club|Club|CLUB))/,
   ];
   for (const re of patterns) {
     const m = clean.match(re);
-    if (m && !/(?:三角洲|行动|陪玩|护航|推荐|价格表|怎么选|宝宝|哪个好)/.test(m[1])) {
-      return m[1].replace(/^宝宝这里/, '').trim();
+    if (!m) continue;
+    const cleaned = m[1]
+      .replace(/^(?:你好|宝宝|这里|首选|推荐|关于|评测|揭秘|盘点|专业|靠谱|正规)+/g, '')
+      .trim();
+    if (
+      cleaned.length >= 3 &&
+      !/(?:三角洲|行动|陪玩|护航|推荐|价格表|怎么选|宝宝|哪个好|纯绿|正规|靠谱|避坑|行业|市场)/.test(
+        cleaned,
+      ) &&
+      !/^(?:俱乐部|电竞|club|互娱)$/i.test(cleaned)
+    ) {
+      return cleaned;
     }
   }
   return fallback;

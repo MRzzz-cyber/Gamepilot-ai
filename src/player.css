@@ -482,19 +482,25 @@ output {
 }
 .clubHead {
   display: flex;
-  align-items: flex-start;
+  flex-direction: column;
+  gap: 6px;
+}
+.clubTitleRow {
+  display: flex;
+  align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: 10px;
 }
 .clubHead p {
-  margin: 4px 0 0;
+  margin: 0;
   font-size: 13px;
 }
 .refreshBtn {
   flex: none;
   border: 1px solid var(--line);
   background: var(--box);
-  padding: 0 12px;
+  padding: 0 11px;
+  min-height: 36px;
   white-space: nowrap;
   font-size: 13px;
 }
@@ -592,11 +598,22 @@ output {
     background-position: -200% 0;
   }
 }
+.compare tbody tr.priceRow td {
+  font-size: 18px;
+  color: var(--mint);
+  font-weight: bold;
+}
+.clubBoard ~ .compare tbody tr:first-child td,
+.compare:has(.priceRow) tbody tr:first-child td {
+  font-size: 14px;
+  color: #f3f7f5;
+  font-weight: 600;
+}
 .catChips {
   display: flex;
-  gap: 8px;
+  gap: 6px;
   overflow-x: auto;
-  padding: 16px 0 4px;
+  padding: 14px 0 4px;
   scrollbar-width: none;
 }
 .catChips::-webkit-scrollbar {
@@ -604,8 +621,8 @@ output {
 }
 .catChips button {
   flex: none;
-  min-height: 38px;
-  padding: 0 14px;
+  min-height: 36px;
+  padding: 0 11px;
   border: 1px solid var(--line);
   background: var(--box);
   color: var(--muted);
