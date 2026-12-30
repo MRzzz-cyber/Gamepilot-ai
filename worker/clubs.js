@@ -754,10 +754,10 @@ async function fetchTangzhoudjSource(source) {
       seen.add(path);
       candidates.push({ url: `https://www.tangzhoudj.com${path}`, title });
     }
-    // Prioritize escort/experience packages + key companion tiers (cap at 10 detail fetches for speed).
-    const escort = candidates.filter((c) => /热门单|监狱|体验单|小非心/.test(c.title)).slice(0, 5);
-    const companion = candidates.filter((c) => /【单陪】/.test(c.title)).slice(0, 5);
-    const chosen = [...escort, ...companion].slice(0, 10);
+    // Prioritize escort/experience packages + key single/duo companion tiers (cap at 16 detail fetches).
+    const escort = candidates.filter((c) => /热门单|监狱|体验单|小非心|专攻|猩红/.test(c.title)).slice(0, 8);
+    const companion = candidates.filter((c) => /【(?:单陪|双陪)】/.test(c.title)).slice(0, 8);
+    const chosen = [...escort, ...companion].slice(0, 16);
     const details = await Promise.all(
       chosen.map(async (item) => {
         try {
@@ -1089,7 +1089,7 @@ function dedupeOffers(list) {
 export async function collectDeltaClubs(env, options = {}) {
   const wantDiscover = options.discover !== false;
   const forceRefresh = options.refresh === true;
-  const cacheUrl = `https://gamepilot-cache.internal/api/clubs?v=3&discover=${wantDiscover ? '1' : '0'}`;
+  const cacheUrl = `https://gamepilot-cache.internal/api/clubs?v=4&discover=${wantDiscover ? '1' : '0'}`;
   const cache = typeof caches !== 'undefined' && caches?.default ? caches.default : null;
 
   if (cache && !forceRefresh) {

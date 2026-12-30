@@ -275,7 +275,9 @@ function Market() {
       {items.length > 0 && (
         <section ref={resultStart} className="results">
           <div className="line">
-            <h2>预算 {money(limit)}</h2>
+            <h2>
+              {Number(budget) === limit ? `预算 ${money(limit)}` : `上次搜索：${money(limit)}`}
+            </h2>
             <select
               aria-label="排序"
               value={order}
