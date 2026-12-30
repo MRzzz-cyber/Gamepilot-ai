@@ -1423,3 +1423,795 @@ header .logoBadge svg:first-child {
     margin-left: auto;
   }
 }
+
+/* =========================================================================
+   Taste Skill × 二次元「比价猫」Anime Zine Theme
+   Warm cream paper, bold ink outlines, sticker shadows, zero dark-slop.
+   ========================================================================= */
+:root {
+  color-scheme: light;
+  --paper: #fff8f0;
+  --card: #ffffff;
+  --ink: #1b1d24;
+  --ink-soft: #4e5362;
+  --coral: #ff5c7c;
+  --coral-soft: #ffe5eb;
+  --mint: #16b890;
+  --mint-bright: #25d0a6;
+  --mint-soft: #ddf9f1;
+  --sun: #ffd447;
+  --sun-soft: #fff2c2;
+  --sky: #5b7cfa;
+  --sky-soft: #e6ecff;
+  --line: #1b1d24;
+  --muted: #4e5362;
+  --box: #ffffff;
+  --shadow: 3px 3px 0 #1b1d24;
+  --shadow-sm: 2px 2px 0 #1b1d24;
+  background-color: var(--paper);
+  background-image: radial-gradient(#e6d7c6 1.25px, transparent 1.25px);
+  background-size: 20px 20px;
+  color: var(--ink);
+}
+
+body {
+  color: var(--ink);
+}
+
+header {
+  height: 68px;
+}
+
+header svg:first-child,
+b,
+output,
+footer a,
+.compare a {
+  color: var(--ink);
+}
+
+.brandLogo {
+  gap: 10px;
+  color: var(--ink);
+}
+
+.catLogoSvg {
+  display: block;
+  flex: none;
+  border-radius: 11px;
+  box-shadow: var(--shadow-sm);
+}
+
+.brandWordmark {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 21px;
+  font-weight: 900;
+  letter-spacing: -0.5px;
+  color: var(--ink);
+}
+
+.brandTag {
+  margin: 0;
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 1;
+  padding: 4px 7px;
+  border-radius: 999px;
+  background: var(--coral);
+  color: #ffffff;
+  border: 2px solid var(--ink);
+}
+
+.switchPill {
+  background: var(--card);
+  color: var(--ink);
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  padding: 0 12px;
+  min-height: 36px;
+  font-size: 13px;
+  font-weight: 700;
+  box-shadow: var(--shadow-sm);
+}
+
+.switchPill:hover {
+  background: var(--sun);
+  text-decoration: none;
+  filter: none;
+}
+
+/* Anime Hero Banner */
+.animeHero {
+  max-width: 820px;
+  margin: 6px auto 18px;
+  background: var(--card);
+  border: 3px solid var(--ink);
+  border-radius: 22px;
+  padding: 18px 20px;
+  box-shadow: 5px 5px 0 #1b1d24;
+}
+
+.animeLead {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 176px;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 16px;
+}
+
+.animeCopy {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.livePulse {
+  background: var(--sun-soft);
+  color: var(--ink);
+  border: 2px solid var(--ink);
+  font-weight: 700;
+  font-size: 12px;
+  padding: 4px 11px;
+  box-shadow: var(--shadow-sm);
+}
+
+.pulseDot {
+  background: var(--coral);
+  border: 1.5px solid var(--ink);
+  width: 8px;
+  height: 8px;
+}
+
+.animeCopy h1 {
+  margin: 0;
+  font-size: clamp(24px, 4.2vw, 36px);
+  font-weight: 900;
+  font-style: normal;
+  line-height: 1.22;
+  letter-spacing: -0.7px;
+  color: var(--ink);
+}
+
+.hlText {
+  display: inline-block;
+  background: linear-gradient(transparent 58%, var(--sun) 58%);
+  padding: 0 3px;
+}
+
+.heroDesc {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.6;
+  color: var(--ink-soft);
+  font-weight: 500;
+}
+
+.mascotWrap {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.heroMascot {
+  width: 100%;
+  max-width: 176px;
+  height: auto;
+  display: block;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .heroMascot {
+    animation: cat-bob 3.4s ease-in-out infinite;
+  }
+}
+
+@keyframes cat-bob {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-4px);
+  }
+}
+
+/* Bento Cards */
+.bentoGrid {
+  gap: 10px;
+}
+
+.bentoCard {
+  background: var(--card);
+  border: 2.5px solid var(--ink);
+  border-radius: 16px;
+  color: var(--ink);
+  box-shadow: var(--shadow);
+  padding: 12px 14px;
+}
+
+.bentoCard:hover:not(:disabled) {
+  border-color: var(--ink);
+  transform: translate(-1px, -1px);
+  box-shadow: 4px 4px 0 #1b1d24;
+  text-decoration: none;
+  filter: none;
+}
+
+.bentoCard strong {
+  color: var(--ink);
+  font-size: 14.5px;
+  font-weight: 900;
+}
+
+.bentoCard span {
+  color: var(--ink-soft);
+  font-weight: 600;
+}
+
+.bentoIcon {
+  background: var(--card);
+  border: 2px solid var(--ink);
+  color: var(--ink);
+  box-shadow: var(--shadow-sm);
+}
+
+.bentoArrow {
+  color: var(--ink);
+}
+
+.bentoPrimary {
+  background: var(--sun-soft);
+  border-color: var(--ink);
+}
+
+.bentoPrimary .bentoIcon {
+  background: var(--sun);
+  color: var(--ink);
+  border-color: var(--ink);
+}
+
+.bentoPrimary .bentoArrow {
+  color: var(--ink);
+}
+
+.bentoMint {
+  background: var(--mint-soft);
+}
+
+.bentoMint .bentoIcon {
+  background: var(--mint-bright);
+  color: var(--ink);
+}
+
+.bentoSky {
+  background: var(--sky-soft);
+}
+
+.bentoSky .bentoIcon {
+  background: var(--sky);
+  color: #ffffff;
+}
+
+.bentoWide {
+  background: var(--coral-soft);
+}
+
+.bentoWide .bentoIcon {
+  background: var(--coral);
+  color: #ffffff;
+  border-color: var(--ink);
+}
+
+/* Main Tabs */
+nav {
+  max-width: 820px;
+  border-bottom: 3px solid var(--ink);
+  gap: 8px;
+  margin-bottom: 4px;
+}
+
+nav button {
+  background: var(--card);
+  border: 2.5px solid var(--ink);
+  border-bottom: none;
+  border-radius: 14px 14px 0 0;
+  color: var(--ink-soft);
+  font-weight: 800;
+  height: 50px;
+}
+
+nav [aria-pressed="true"] {
+  background: var(--sun);
+  color: var(--ink);
+  box-shadow: none;
+}
+
+/* Inputs, Selects, Buttons */
+input,
+select {
+  background: #ffffff;
+  color: var(--ink);
+  border: 2px solid var(--ink);
+  border-radius: 10px;
+  font-weight: 600;
+}
+
+option {
+  background: #ffffff;
+  color: var(--ink);
+}
+
+.amount {
+  border-bottom: 3px solid var(--ink);
+  color: var(--coral);
+}
+
+.amount input {
+  color: var(--ink);
+}
+
+.primary {
+  background: var(--coral);
+  color: #ffffff;
+  border: 2.5px solid var(--ink);
+  border-radius: 12px;
+  font-weight: 800;
+  box-shadow: var(--shadow);
+}
+
+.primary:hover:not(:disabled) {
+  filter: none;
+  transform: translate(-1px, -1px);
+  box-shadow: 4px 4px 0 #1b1d24;
+  text-decoration: none;
+}
+
+.presets button,
+.more,
+.refreshBtn {
+  background: var(--card);
+  color: var(--ink);
+  border: 2px solid var(--ink);
+  border-radius: 10px;
+  font-weight: 700;
+  box-shadow: var(--shadow-sm);
+}
+
+.presets [aria-pressed="true"],
+footer [aria-pressed="true"],
+.refreshBtn.accentOutline {
+  background: var(--mint-soft);
+  color: var(--ink);
+  border-color: var(--ink);
+}
+
+/* Risk banner */
+.risk {
+  background: #fff9e6;
+  border: 2px solid var(--ink);
+  border-radius: 12px;
+  padding: 10px 12px;
+  color: var(--ink);
+  font-weight: 600;
+  box-shadow: var(--shadow-sm);
+}
+
+.risk a {
+  color: var(--coral);
+  font-weight: 800;
+}
+
+/* Club Board & Cards */
+.clubBoard {
+  max-width: 820px;
+}
+
+.clubHead h2,
+h2 {
+  color: var(--ink);
+  font-weight: 900;
+}
+
+.srcAudit,
+.manualCalc,
+.refSection {
+  background: var(--card);
+  border: 2px solid var(--ink);
+  border-radius: 14px;
+  box-shadow: var(--shadow-sm);
+}
+
+.srcRow {
+  border-top: 1.5px dashed #cfc2b2;
+}
+
+.srcRow span {
+  color: var(--ink-soft);
+}
+
+.srcRow.fail strong {
+  color: #c2410c;
+}
+
+.srcMeta a {
+  color: var(--sky);
+  font-weight: 800;
+}
+
+.catChips button {
+  background: var(--card);
+  color: var(--ink);
+  border: 2px solid var(--ink);
+  border-radius: 10px;
+  font-weight: 800;
+  box-shadow: var(--shadow-sm);
+}
+
+.catChips button[aria-pressed="true"] {
+  background: var(--mint-bright);
+  color: var(--ink);
+  border-color: var(--ink);
+}
+
+.priceChips button {
+  background: var(--card);
+  color: var(--ink-soft);
+  border: 2px solid var(--ink);
+  font-weight: 700;
+}
+
+.priceChips button[aria-pressed="true"] {
+  background: var(--coral);
+  color: #ffffff;
+  border-color: var(--ink);
+}
+
+.resultBar {
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.pkBtn {
+  background: var(--sun);
+  color: var(--ink);
+  border: 2px solid var(--ink);
+  font-weight: 800;
+  box-shadow: var(--shadow-sm);
+}
+
+.pkBtn:hover:not(:disabled) {
+  background: #ffe070;
+  filter: none;
+  text-decoration: none;
+}
+
+.resetLink {
+  color: var(--coral);
+  font-weight: 800;
+}
+
+article,
+fieldset {
+  background: var(--card);
+  border: 2.5px solid var(--ink);
+  border-radius: 16px;
+  color: var(--ink);
+  box-shadow: var(--shadow);
+}
+
+article strong {
+  color: var(--ink);
+  font-weight: 900;
+}
+
+.clubCard h3 {
+  color: var(--ink);
+  font-weight: 800;
+}
+
+.clubName {
+  color: var(--ink);
+  font-weight: 800;
+}
+
+.unitBadge {
+  background: var(--paper);
+  border: 1.5px solid var(--ink);
+  color: var(--ink-soft);
+  font-weight: 700;
+}
+
+.unitBadge.mint {
+  background: var(--mint-soft);
+  border-color: var(--ink);
+  color: var(--ink);
+  font-weight: 800;
+}
+
+.tag {
+  background: var(--paper);
+  border: 1.5px solid var(--ink);
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.tag.good {
+  background: var(--mint-soft);
+  border-color: var(--ink);
+  color: var(--ink);
+}
+
+.tag.dim {
+  background: var(--sun-soft);
+  border-color: var(--ink);
+  color: var(--ink);
+}
+
+.fact {
+  background: var(--paper);
+  border: 1.5px solid #d9cbb8;
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.fact.strong {
+  background: var(--sun-soft);
+  border-color: var(--ink);
+  color: var(--ink);
+  font-weight: 800;
+}
+
+.fact.warn {
+  background: var(--coral-soft);
+  border-color: var(--ink);
+  color: var(--ink);
+}
+
+.rulesNote,
+.refIntro,
+small,
+p,
+dt {
+  color: var(--ink-soft);
+}
+
+.catGroupHead {
+  border-bottom: 2px solid var(--ink);
+}
+
+.catGroupHead h3 {
+  color: var(--ink);
+}
+
+.groupMore {
+  border: 2px dashed var(--ink);
+  background: var(--card);
+  color: var(--ink);
+  font-weight: 800;
+}
+
+footer {
+  border-top: 2px solid #ebe0d2;
+}
+
+footer button {
+  background: var(--card);
+  color: var(--ink);
+  border: 2px solid var(--ink);
+  border-radius: 9px;
+  font-weight: 800;
+  box-shadow: 1.5px 1.5px 0 #1b1d24;
+}
+
+footer a {
+  color: var(--ink-soft);
+  font-weight: 700;
+}
+
+.contactBtn {
+  background: var(--card);
+  color: var(--ink);
+  border: 2px solid var(--ink);
+}
+
+.contactBtn.hasDirect {
+  background: var(--coral);
+  color: #ffffff;
+  border-color: var(--ink);
+}
+
+.contactBtn.refLink {
+  background: var(--paper);
+  color: var(--ink);
+}
+
+.refSection summary {
+  color: var(--ink);
+}
+
+.dock {
+  background: rgba(255, 248, 240, 0.96);
+  border-top: 3px solid var(--ink);
+}
+
+.dock button:first-child {
+  background: var(--card);
+  border: 2px solid var(--ink);
+  color: var(--ink);
+  font-weight: 800;
+}
+
+/* Comparison table */
+.compare table {
+  background: var(--card);
+  border: 2.5px solid var(--ink);
+  border-radius: 14px;
+  box-shadow: var(--shadow);
+}
+
+th,
+td {
+  border-bottom: 1.5px solid #e7dccd;
+  color: var(--ink);
+}
+
+th:first-child {
+  background: var(--sun-soft);
+  color: var(--ink);
+  font-weight: 800;
+}
+
+tbody tr:first-child td,
+.compare tbody tr.priceRow td {
+  color: var(--coral);
+  font-weight: 900;
+}
+
+.clubBoard ~ .compare tbody tr:first-child td,
+.compare:has(.priceRow) tbody tr:first-child td {
+  color: var(--ink);
+}
+
+/* Modals */
+.contactBackdrop {
+  background: rgba(27, 29, 36, 0.56);
+}
+
+.contactSheet {
+  background: var(--paper);
+  border: 3px solid var(--ink);
+  box-shadow: 6px 6px 0 #1b1d24;
+  color: var(--ink);
+}
+
+.contactHead small {
+  color: var(--coral);
+  font-weight: 800;
+}
+
+.contactHead h3,
+.contactPrice,
+.contactVal strong,
+.askHead,
+.submitForm label,
+.typePicker {
+  color: var(--ink);
+}
+
+.contactClose {
+  background: var(--card);
+  border: 2px solid var(--ink);
+  color: var(--ink);
+  box-shadow: var(--shadow-sm);
+}
+
+.contactRow,
+.askBox,
+.fbBox,
+.contactEmpty {
+  background: var(--card);
+  border: 2px solid var(--ink);
+  box-shadow: var(--shadow-sm);
+}
+
+.copyBtn {
+  background: var(--card);
+  color: var(--ink);
+  border: 2px solid var(--ink);
+}
+
+.copyBtn.copied {
+  background: var(--mint-soft);
+  color: var(--ink);
+  border-color: var(--ink);
+}
+
+.jumpBtn {
+  background: var(--coral);
+  color: #ffffff;
+  border: 2px solid var(--ink);
+}
+
+.fbChips button,
+.typeChips button {
+  background: var(--paper);
+  color: var(--ink);
+  border: 2px solid var(--ink);
+  font-weight: 700;
+}
+
+.fbChips button[aria-pressed="true"],
+.typeChips button[aria-pressed="true"] {
+  background: var(--sun);
+  color: var(--ink);
+}
+
+.fbMsg,
+.submitDone p,
+.notice {
+  color: var(--mint);
+  font-weight: 800;
+}
+
+.submitForm input,
+fieldset input,
+fieldset select {
+  background: #ffffff;
+  color: var(--ink);
+  border: 2px solid var(--ink);
+}
+
+.name::placeholder {
+  color: var(--ink-soft);
+}
+
+.contactRisk {
+  color: var(--ink-soft);
+  border-top: 2px dashed #cfc2b2;
+}
+
+.submitError,
+[role="alert"],
+[role="status"] {
+  color: #c2410c;
+  font-weight: 700;
+}
+
+.clubSkeleton div {
+  background: linear-gradient(90deg, #f3e9dc 25%, #fff6ea 50%, #f3e9dc 75%);
+  background-size: 200% 100%;
+  border: 2px solid #e0d3c2;
+}
+
+@media (max-width: 620px) {
+  .animeHero {
+    padding: 14px 14px 16px;
+    border-radius: 18px;
+    box-shadow: 4px 4px 0 #1b1d24;
+  }
+  .animeLead {
+    grid-template-columns: minmax(0, 1fr) 114px;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .animeCopy h1 {
+    font-size: 22px;
+  }
+  .heroDesc {
+    font-size: 12.5px;
+    line-height: 1.5;
+  }
+  .heroMascot {
+    max-width: 114px;
+  }
+  .bentoCard {
+    box-shadow: 2.5px 2.5px 0 #1b1d24;
+  }
+  nav button {
+    font-size: 15px;
+    height: 46px;
+  }
+}

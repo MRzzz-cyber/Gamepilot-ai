@@ -3,9 +3,8 @@ import { createRoot } from "react-dom/client";
 import {
   ArrowLeft,
   ArrowUpRight,
-  Cat,
-  Check,
   ChevronDown,
+  Check,
   Headphones,
   Layers,
   Search,
@@ -16,6 +15,7 @@ import {
   UserRound,
   Zap,
 } from "lucide-react";
+import { CatHeroMascot, CatLogo } from "./CatMascot";
 import Club from "./Club";
 import { quote } from "./pricing";
 import "./player.css";
@@ -474,24 +474,37 @@ function Player() {
     <main>
       <header>
         <span className="brandLogo">
-          <span className="logoBadge">
-            <Cat size={18} strokeWidth={2.4} />
+          <CatLogo size={36} />
+          <span className="brandWordmark">
+            比价猫
+            <small className="brandTag">三角洲</small>
           </span>
-          比价猫
         </span>
-        <a href="?dev">
-          其他游戏 <ArrowUpRight size={15} />
+        <a href="?dev" className="switchPill">
+          其他游戏 <ArrowUpRight size={14} />
         </a>
       </header>
 
-      <section className="bentoHero" aria-label="快速开始比价">
-        <div className="bentoTitle">
-          <h1>三角洲 · 一秒比价</h1>
-          <div className="livePulse">
-            <span className="pulseDot" />
-            {stats
-              ? `在库 ${stats.clubCount} 家俱乐部 · 可直连 ${stats.actionableCount} 条报价`
-              : "正在同步全网公开报价…"}
+      <section className="bentoHero animeHero" aria-label="快速开始比价">
+        <div className="animeLead">
+          <div className="animeCopy">
+            <span className="livePulse">
+              <span className="pulseDot" />
+              {stats
+                ? `在库 ${stats.clubCount} 家 · 可直连 ${stats.actionableCount} 条报价`
+                : "喵~ 正在同步全网报价"}
+            </span>
+            <h1>
+              别当冤大头，
+              <br />
+              <span className="hlText">先跟本喵比一比！</span>
+            </h1>
+            <p className="heroDesc">
+              护航保底折算千万单价、体验单试水、陪玩时价与账号挂牌价——点一下直接 PK。
+            </p>
+          </div>
+          <div className="mascotWrap">
+            <CatHeroMascot />
           </div>
         </div>
 
@@ -502,7 +515,7 @@ function Player() {
             onClick={() => jumpClub("escort", "cost")}
           >
             <span className="bentoIcon">
-              <ShieldCheck size={20} />
+              <ShieldCheck size={19} />
             </span>
             <strong>护航保底谁最省</strong>
             <span>
@@ -515,7 +528,7 @@ function Player() {
 
           <button
             type="button"
-            className="bentoCard"
+            className="bentoCard bentoMint"
             onClick={() => jumpClub("experience", "price_asc")}
           >
             <span className="bentoIcon">
@@ -531,7 +544,7 @@ function Player() {
 
           <button
             type="button"
-            className="bentoCard"
+            className="bentoCard bentoSky"
             onClick={() => jumpClub("companion", "price_asc")}
           >
             <span className="bentoIcon">
@@ -555,7 +568,7 @@ function Player() {
             </span>
             <div>
               <strong>1000 元能买啥账号？</strong>
-              <span>一键拉取公开挂牌价 · 支持核价与 PK 对比</span>
+              <span>一键拉取公开挂牌价 · 支持核价与随机 PK</span>
             </div>
             <ArrowUpRight size={16} className="bentoArrow" />
           </button>
