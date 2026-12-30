@@ -4,6 +4,7 @@ import assert from "node:assert/strict";
 import {
   collectDeltaClubs,
   extractOffersFromText,
+  extractPublicContacts,
   parseDfpeiwan,
   parseShiyuan17173,
   parseSinaClubPost,
@@ -212,4 +213,25 @@ test("extractOffersFromText strips chat prefixes and ignores generic modifiers a
     fetched_at: "2026-12-30T12:00:00Z",
   });
   assert.equal(generic.length, 0);
+});
+
+test("extractPublicContacts captures WhatsApp, QQ, and explicit WeChat handles without inventing values", () => {
+  const html = `
+    <a href="https://wa.me/8617633398476">WhatsApp</a>
+    <a href="https://qm.qq.com/cgi-bin/qm/qr?k=abc123">QQ</a>
+    <div>账号 1084847676 打开 QQ</div>
+    <p>主页私聊或者➕V：YuYaDin</p>
+  `;
+  const contacts = extractPublicContacts(html, "https://example.com/contact");
+  assert.deepEqual(
+    contacts.map((c) => [c.type, c.value]),
+    [
+      ["whatsapp", "+8617633398476"],
+      ["qq", "1084847676"],
+      ["wechat", "YuYaDin"],
+    ],
+  );
+  assert.equal(contacts[0].url, "https://wa.me/8617633398476");
+  assert.equal(contacts[2].url, null);
+  assert.deepEqual(extractPublicContacts("<p>暂无联系方式</p>", "https://example.com"), []);
 });

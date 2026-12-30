@@ -5,8 +5,10 @@ import {
   Calculator,
   Check,
   ChevronDown,
+  Copy,
   Globe,
   Layers,
+  MessageCircle,
   Plus,
   RefreshCw,
   ShieldAlert,
@@ -52,7 +54,151 @@ function fmtShortDate(iso) {
   });
 }
 
-function ClubCard({ item, activePick, pickIdx, disableAdd, onToggle }) {
+function ContactModal({ item, onClose }) {
+  const [copiedKey, setCopiedKey] = useState("");
+  const contacts = Array.isArray(item?.contacts) ? item.contacts : [];
+
+  useEffect(() => {
+    const onKey = (e) => {
+      if (e.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [onClose]);
+
+  async function copyValue(key, value) {
+    try {
+      await navigator.clipboard.writeText(value);
+      setCopiedKey(key);
+      setTimeout(() => setCopiedKey(""), 1800);
+    } catch {
+      const input = document.createElement("input");
+      input.value = value;
+      document.body.appendChild(input);
+      input.select();
+      document.execCommand("copy");
+      document.body.removeChild(input);
+      setCopiedKey(key);
+      setTimeout(() => setCopiedKey(""), 1800);
+    }
+  }
+
+  return (
+    <div
+      className="contactBackdrop"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="contact-title"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
+    >
+      <div className="contactSheet">
+        <div className="contactHead">
+          <div>
+            <small>{item.club}</small>
+            <h3 id="contact-title">{item.title}</h3>
+            <p className="contactPrice">
+              {fmtPrice(item)}
+              {item.guarantee_label ? ` · 保 ${item.guarantee_label}` : ""}
+            </p>
+          </div>
+          <button
+            type="button"
+            className="contactClose"
+            aria-label="关闭联系方式"
+            onClick={onClose}
+          >
+            <X size={20} />
+          </button>
+        </div>
+
+        {contacts.length > 0 ? (
+          <div className="contactList">
+            {contacts.map((c, idx) => {
+              const key = `${c.type}-${idx}`;
+              const isCopied = copiedKey === key;
+              return (
+                <div key={key} className="contactRow">
+                  <div className="contactVal">
+                    <span className="contactType">{c.label}</span>
+                    <strong>{c.value}</strong>
+                  </div>
+                  <div className="contactActions">
+                    <button
+                      type="button"
+                      className={isCopied ? "copyBtn copied" : "copyBtn"}
+                      onClick={() => copyValue(key, c.value)}
+                    >
+                      {isCopied ? (
+                        <>
+                          <Check size={14} /> 已复制
+                        </>
+                      ) : (
+                        <>
+                          <Copy size={14} /> 复制
+                        </>
+                      )}
+                    </button>
+                    {c.url && (
+                      <a
+                        className="jumpBtn"
+                        href={c.url}
+                        target="_blank"
+                        rel="noreferrer"
+                      >
+                        打开 <ArrowUpRight size={14} />
+                      </a>
+                    )}
+                  </div>
+                </div>
+              );
+            })}
+            <a
+              className="sourceJump"
+              href={contacts[0].source_url || item.source_url}
+              target="_blank"
+              rel="noreferrer"
+            >
+              查看来源联系方式原页 <ArrowUpRight size={14} />
+            </a>
+          </div>
+        ) : (
+          <div className="contactEmpty">
+            <p>
+              该来源未在正文中公开文字联系方式（可能位于原帖二维码图片、评论区或私信入口）。
+            </p>
+            <a
+              className="primary contactPrimary"
+              href={item.source_url}
+              target="_blank"
+              rel="noreferrer"
+            >
+              打开原页联系购买 <ArrowUpRight size={16} />
+            </a>
+          </div>
+        )}
+
+        <div className="contactRisk">
+          <ShieldAlert size={16} />
+          <span>
+            第三方公开信息 · 非平台担保。下单前请核实考核、炸单赔付及退款规则；切勿提供账号密码/验证码；未成年人禁止消费。
+          </span>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function ClubCard({
+  item,
+  activePick,
+  pickIdx,
+  disableAdd,
+  onToggle,
+  onContact,
+}) {
+  const hasDirect = item.contacts?.length > 0;
   return (
     <article className="clubCard">
       <div className="line">
@@ -106,29 +252,39 @@ function ClubCard({ item, activePick, pickIdx, disableAdd, onToggle }) {
           {item.source_kind === "search_snippet"
             ? "搜索来源"
             : item.published_at || "公开来源"}
-          <ArrowUpRight size={15} />
+          <ArrowUpRight size={14} />
         </a>
-        <button
-          type="button"
-          disabled={!activePick && disableAdd}
-          aria-pressed={activePick}
-          onClick={onToggle}
-        >
-          {activePick ? (
-            <>
-              <Check size={15} />
-              已选 {"ABC"[pickIdx]}
-            </>
-          ) : (
-            "加入对比"
-          )}
-        </button>
+        <div className="cardBtns">
+          <button
+            type="button"
+            className={hasDirect ? "contactBtn hasDirect" : "contactBtn"}
+            onClick={onContact}
+          >
+            <MessageCircle size={14} />
+            {hasDirect ? "联系购买" : "原页联系"}
+          </button>
+          <button
+            type="button"
+            disabled={!activePick && disableAdd}
+            aria-pressed={activePick}
+            onClick={onToggle}
+          >
+            {activePick ? (
+              <>
+                <Check size={14} />
+                已选 {"ABC"[pickIdx]}
+              </>
+            ) : (
+              "对比"
+            )}
+          </button>
+        </div>
       </footer>
     </article>
   );
 }
 
-function ClubCompare({ items, close }) {
+function ClubCompare({ items, close, onContact }) {
   const allHourly = items.every((x) => x.billing_unit === "hour");
   const allGuaranteed = items.every((x) => x.cost_per_1000w != null);
   const summary = allGuaranteed
@@ -179,6 +335,19 @@ function ClubCompare({ items, close }) {
     ["限购说明", (x) => x.limit || "不限/未注明"],
     ["规则要点", (x) => x.rules_summary || "以原页为准"],
     ["发布日期", (x) => x.published_at || "未注明"],
+    [
+      "联系方式",
+      (x) => (
+        <button
+          type="button"
+          className={x.contacts?.length ? "contactBtn hasDirect" : "contactBtn"}
+          onClick={() => onContact(x)}
+        >
+          <MessageCircle size={13} />
+          {x.contacts?.length ? "查看/复制" : "原页联系"}
+        </button>
+      ),
+    ],
     [
       "来源",
       (x) => (
@@ -354,6 +523,7 @@ export default function Club({ active = true }) {
   const [limitCount, setLimitCount] = useState(12);
   const [selected, setSelected] = useState([]);
   const [compareOpen, setCompareOpen] = useState(false);
+  const [contactItem, setContactItem] = useState(null);
   const loadedRef = useRef(false);
   const posRef = useRef(0);
 
@@ -472,7 +642,21 @@ export default function Club({ active = true }) {
   }
 
   if (compareOpen) {
-    return <ClubCompare items={chosen} close={() => switchCompare(false)} />;
+    return (
+      <>
+        <ClubCompare
+          items={chosen}
+          close={() => switchCompare(false)}
+          onContact={setContactItem}
+        />
+        {contactItem && (
+          <ContactModal
+            item={contactItem}
+            onClose={() => setContactItem(null)}
+          />
+        )}
+      </>
+    );
   }
 
   const okSources = (data?.sources || []).filter((s) => s.ok).length;
@@ -685,6 +869,7 @@ export default function Club({ active = true }) {
                       pickIdx={selected.indexOf(item.id)}
                       disableAdd={selected.length >= 3}
                       onToggle={() => togglePick(item.id)}
+                      onContact={() => setContactItem(item)}
                     />
                   ))}
                 </div>
@@ -710,6 +895,7 @@ export default function Club({ active = true }) {
                     pickIdx={selected.indexOf(item.id)}
                     disableAdd={selected.length >= 3}
                     onToggle={() => togglePick(item.id)}
+                    onContact={() => setContactItem(item)}
                   />
                 ))}
               </div>
@@ -758,6 +944,13 @@ export default function Club({ active = true }) {
             {chosen.length === 1 ? "再选一条对比" : `对比 ${chosen.length} 条报价`}
           </button>
         </div>
+      )}
+
+      {contactItem && (
+        <ContactModal
+          item={contactItem}
+          onClose={() => setContactItem(null)}
+        />
       )}
     </section>
   );

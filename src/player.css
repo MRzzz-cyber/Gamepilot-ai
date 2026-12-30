@@ -735,6 +735,195 @@ output {
   gap: 8px;
   padding: 20px 0;
 }
+.cardBtns {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.contactBtn {
+  min-height: 36px;
+  padding: 0 10px;
+  font-size: 12px;
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.contactBtn.hasDirect {
+  color: #101617;
+  background: var(--mint);
+  border-color: var(--mint);
+  font-weight: 700;
+}
+.contactBackdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(5, 9, 10, 0.78);
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+.contactSheet {
+  width: 100%;
+  max-width: 440px;
+  background: #141c1e;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5);
+}
+.contactHead {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+.contactHead small {
+  margin: 0;
+  color: var(--mint);
+  font-weight: 600;
+  font-size: 12px;
+}
+.contactHead h3 {
+  margin: 2px 0 4px;
+  font-size: 17px;
+  color: white;
+  line-height: 1.35;
+}
+.contactPrice {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+  color: #d7e2e0;
+}
+.contactClose {
+  min-height: 36px;
+  width: 36px;
+  flex: none;
+  border: 1px solid var(--line);
+  background: var(--box);
+  color: var(--muted);
+}
+.contactList {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.contactRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--box);
+}
+.contactVal {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.contactType {
+  font-size: 11px;
+  color: var(--muted);
+}
+.contactVal strong {
+  font-size: 16px;
+  color: white;
+  overflow-wrap: anywhere;
+  user-select: all;
+}
+.contactActions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+}
+.copyBtn,
+.jumpBtn {
+  min-height: 34px;
+  padding: 0 10px;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.copyBtn {
+  border: 1px solid var(--line);
+  background: #101617;
+  color: #f3f7f5;
+}
+.copyBtn.copied {
+  border-color: #8bbd60;
+  background: #233426;
+  color: var(--mint);
+}
+.jumpBtn {
+  background: var(--mint);
+  color: #101617;
+  text-decoration: none;
+}
+.sourceJump {
+  font-size: 12px;
+  color: var(--muted);
+  justify-content: flex-start;
+  min-height: 30px;
+}
+.contactEmpty {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 14px;
+  border: 1px dashed var(--line);
+  border-radius: 12px;
+  background: var(--box);
+}
+.contactEmpty p {
+  margin: 0;
+  font-size: 13px;
+}
+.contactPrimary {
+  text-decoration: none;
+  font-weight: 700;
+  border-radius: 10px;
+}
+.contactRisk {
+  display: flex;
+  gap: 8px;
+  font-size: 12px;
+  color: #ffcb85;
+  line-height: 1.5;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+}
+.contactRisk svg {
+  flex: none;
+  margin-top: 2px;
+}
+@media (max-width: 620px) {
+  .contactBackdrop {
+    align-items: flex-end;
+    padding: 0;
+  }
+  .contactSheet {
+    max-width: none;
+    border-radius: 18px 18px 0 0;
+    padding: 18px 16px calc(20px + env(safe-area-inset-bottom));
+  }
+  .cardBtns {
+    gap: 5px;
+  }
+  .contactBtn {
+    padding: 0 8px;
+  }
+}
 .clubCard {
   gap: 8px;
 }

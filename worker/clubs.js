@@ -7,6 +7,7 @@ const DIRECT_SOURCES = [
     club: '卓趣互娱',
     label: '卓趣互娱官网价目表',
     url: 'https://dfpeiwan.com/pricing/',
+    contact_url: 'https://dfpeiwan.com/contact/',
     parser: parseDfpeiwan,
   },
   {
@@ -79,6 +80,60 @@ function redactContacts(text) {
     .trim();
 }
 
+export function extractPublicContacts(html, sourceUrl = '') {
+  const raw = String(html || '');
+  const text = stripTags(raw);
+  const contacts = [];
+  const seen = new Set();
+  const add = (type, label, value, url = null) => {
+    const cleanVal = String(value || '').trim().slice(0, 64);
+    if (!cleanVal) return;
+    const key = `${type}|${cleanVal.toLowerCase()}`;
+    if (seen.has(key)) return;
+    seen.add(key);
+    contacts.push({
+      type,
+      label,
+      value: cleanVal,
+      url: url && /^https:\/\//i.test(url) ? url : null,
+      source_url: sourceUrl || null,
+    });
+  };
+
+  // Direct WhatsApp links (e.g. https://wa.me/8617633398476)
+  for (const m of raw.matchAll(/href=["'](https:\/\/wa\.me\/(\d{8,15}))[^"']*["']/gi)) {
+    add('whatsapp', 'WhatsApp', `+${m[2]}`, m[1]);
+  }
+  // Direct QQ links (e.g. https://qm.qq.com/cgi-bin/qm/qr?...)
+  const qqLink = raw.match(/href=["'](https:\/\/qm\.qq\.com\/[^"']+)["']/i)?.[1] || null;
+  // Explicit QQ number labels in text (e.g. "账号 1084847676 ... QQ" or "QQ：1084847676")
+  for (const m of text.matchAll(/(?:QQ|qq|Q群|客服QQ)\s*[:：]?\s*(\d{6,12})/g)) {
+    add('qq', 'QQ', m[1], qqLink);
+  }
+  const copyQq = text.match(/账号\s*(\d{6,12})\s*打开\s*QQ/i)?.[1];
+  if (copyQq) add('qq', 'QQ', copyQq, qqLink);
+
+  // Explicit WeChat handles (e.g. "➕V：YuYaDin", "微信号: abc_123", "VX：xyz8899")
+  for (const m of text.matchAll(
+    /(?:➕|加)\s*[vV]\s*[:：]\s*([A-Za-z][A-Za-z0-9_-]{4,24})|(?:微信(?:号)?|VX|vx|wx|WX|V信)\s*[:：]\s*([A-Za-z][A-Za-z0-9_-]{4,24})/g
+  )) {
+    const handle = (m[1] || m[2] || '').trim();
+    if (handle && !/^(?:http|https|www|com)$/i.test(handle)) {
+      add('wechat', '微信', handle, null);
+    }
+  }
+
+  return contacts;
+}
+
+function attachContacts(offers, contacts) {
+  if (!contacts?.length) return offers;
+  return offers.map((o) => ({
+    ...o,
+    contacts: o.contacts?.length ? o.contacts : contacts,
+  }));
+}
+
 function parseMoney(raw) {
   const n = Number(String(raw || '').replace(/,/g, '').trim());
   return Number.isFinite(n) && n > 0 && n <= 1000000 ? Number(n.toFixed(2)) : null;
@@ -135,6 +190,7 @@ function makeOffer(fields) {
     source_url: String(fields.source_url),
     source_label: String(fields.source_label || '').slice(0, 36),
     source_kind: fields.source_kind || 'direct_page',
+    contacts: Array.isArray(fields.contacts) ? fields.contacts : [],
     published_at: fields.published_at || null,
     fetched_at: fields.fetched_at || new Date().toISOString(),
   };
@@ -477,12 +533,14 @@ export function parseSinaClubPost(html, source, fetchedAt) {
   const raw = String(html || '');
   const article = raw.match(/<article[^>]*class="article-content"[^>]*>([\s\S]*?)<\/article>/)?.[1] || '';
   const descMeta = raw.match(/<meta[^>]*name="description"[^>]*content="([^"]*)"/)?.[1] || '';
-  const text = stripTags(article || descMeta);
+  const rawTextSource = article || descMeta;
+  const text = stripTags(rawTextSource);
+  const contacts = extractPublicContacts(rawTextSource || raw, source.url);
   const dateMatch = raw.match(/(20\d{2}-\d{2}-\d{2})\s+\d{2}:\d{2}/);
   const publishedAt = dateMatch ? dateMatch[1] : null;
   const locMatch = text.match(/发布于\s*([\u4e00-\u9fa5A-Za-z]+)/);
   const rulesSummary = locMatch ? `发布于${locMatch[1]} · 价格以俱乐部最新公示为准` : '公开动态摘录 · 价格以最新公示为准';
-  return extractOffersFromText(text, {
+  const offers = extractOffersFromText(text, {
     idPrefix: source.id,
     club: source.club,
     source_url: source.url,
@@ -492,6 +550,34 @@ export function parseSinaClubPost(html, source, fetchedAt) {
     fetched_at: fetchedAt,
     rules_summary: rulesSummary,
   });
+  return attachContacts(offers, contacts);
+}
+
+async function fetchContactPage(contactUrl) {
+  if (!contactUrl) return [];
+  try {
+    const res = await fetch(contactUrl, {
+      redirect: 'follow',
+      signal: AbortSignal.timeout(5000),
+      headers: FETCH_HEADERS,
+    });
+    if (res.status !== 200) return [];
+    const html = (await res.text()).slice(0, 250000);
+    if (BLOCK_PATTERN.test(html.slice(0, 8000))) return [];
+    const found = extractPublicContacts(html, contactUrl);
+    if (found.length) return found;
+    return [
+      {
+        type: 'page',
+        label: '官网联系页',
+        value: '查看官网客服方式',
+        url: contactUrl,
+        source_url: contactUrl,
+      },
+    ];
+  } catch {
+    return [];
+  }
 }
 
 async function fetchDirectSource(source) {
@@ -540,7 +626,11 @@ async function fetchDirectSource(source) {
         },
       };
     }
-    const offers = source.parser(html, source, fetchedAt);
+    const parsedOffers = source.parser(html, source, fetchedAt);
+    const pageContacts = source.contact_url
+      ? await fetchContactPage(source.contact_url)
+      : [];
+    const offers = attachContacts(parsedOffers, pageContacts);
     return {
       offers,
       source: {
@@ -552,6 +642,7 @@ async function fetchDirectSource(source) {
         ok: offers.length > 0,
         http_status: res.status,
         count: offers.length,
+        has_contact: offers.some((o) => o.contacts?.length > 0),
         published_at: offers[0]?.published_at || null,
         reason: offers.length ? null : '未解析出有效报价',
         duration_ms: Date.now() - started,
@@ -654,16 +745,19 @@ async function discoverViaBrave(env, knownUrls) {
 
       const club = extractClubName(combined);
       if (!club) continue;
-      const extracted = extractOffersFromText(combined, {
-        idPrefix: `brave-${i}`,
-        club,
-        source_url: urlStr,
-        source_label: `搜索摘录 · ${parsedUrl.hostname.replace(/^www\./, '')}`,
-        source_kind: 'search_snippet',
-        published_at: hit?.page_age ? String(hit.page_age).slice(0, 10) : null,
-        fetched_at: fetchedAt,
-        rules_summary: '来自公开搜索摘要，具体规则以俱乐部原页为准',
-      });
+      const extracted = attachContacts(
+        extractOffersFromText(combined, {
+          idPrefix: `brave-${i}`,
+          club,
+          source_url: urlStr,
+          source_label: `搜索摘录 · ${parsedUrl.hostname.replace(/^www\./, '')}`,
+          source_kind: 'search_snippet',
+          published_at: hit?.page_age ? String(hit.page_age).slice(0, 10) : null,
+          fetched_at: fetchedAt,
+          rules_summary: '来自公开搜索摘要，具体规则以俱乐部原页为准',
+        }),
+        extractPublicContacts(combined, urlStr),
+      );
       if (extracted.length) {
         knownUrls.add(urlStr);
         offers.push(...extracted);
