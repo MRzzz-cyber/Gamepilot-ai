@@ -335,6 +335,57 @@ nav button:hover:not(:disabled){color:var(--gp-ink);background:var(--gp-sun-soft
 .statGrid small{color:var(--gp-ink-soft)!important}
 .statGrid strong{color:var(--gp-coral)!important}
 
+/* Complete light anime contrast & spacing polish for ALL result/card/compare elements */
+.productCard{display:flex;flex-direction:column;gap:8px;padding:18px!important;height:auto!important;overflow:visible!important}
+.productCard h3{margin:2px 0 4px!important;min-height:0!important;line-height:1.45!important;color:var(--gp-ink)!important;font-weight:800!important}
+.cardTop{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.cardPrice{display:flex;align-items:baseline;flex-wrap:wrap;gap:6px 10px;margin:2px 0!important}
+.cardPrice strong{font-size:26px!important;line-height:1.2!important;font-weight:900!important;color:var(--gp-coral)!important}
+.cardPrice span{font-size:12px!important;color:var(--gp-ink-soft)!important;font-weight:600!important}
+.attributeGrid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important;margin:4px 0!important;height:auto!important;position:static!important}
+.attributeGrid>div{background:var(--gp-paper)!important;border:2px solid var(--gp-ink)!important;border-radius:10px!important;padding:9px 11px!important;min-width:0}
+.attributeGrid small{display:block;font-size:11px!important;color:var(--gp-ink-soft)!important;font-weight:700!important;line-height:1.3}
+.attributeGrid b{display:block;font-size:13.5px!important;margin-top:3px!important;color:var(--gp-ink)!important;font-weight:800!important;line-height:1.35;overflow-wrap:anywhere}
+.leadAttributeGrid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:6px!important;margin:4px 0!important}
+.leadAttributeGrid>span{background:var(--gp-paper)!important;border:1.5px solid var(--gp-ink)!important;color:var(--gp-ink-soft)!important;border-radius:8px!important;padding:6px 9px!important;font-size:12px!important;font-weight:600!important}
+.leadAttributeGrid b{color:var(--gp-ink)!important;font-weight:800!important}
+.leadVerifyDetails{margin:6px 0!important;border-top:2px dashed #d9cbb8!important;padding-top:8px!important}
+.leadVerifyDetails p{color:var(--gp-ink-soft)!important;font-size:12px!important}
+.matchScore{display:flex!important;align-items:center!important;flex-wrap:wrap!important;gap:6px!important;color:var(--gp-ink-soft)!important;font-size:12px!important;font-weight:700!important;margin:4px 0 0!important;padding:6px 10px;background:var(--gp-sun-soft);border:1.5px solid var(--gp-ink);border-radius:9px}
+.matchScore b{color:var(--gp-ink)!important;font-size:15px!important;font-weight:900!important}
+.evidenceLine{color:var(--gp-ink-soft)!important;font-size:12px!important;line-height:1.5!important;margin:0!important}
+.cardDescription{color:var(--gp-ink-soft)!important;font-size:12.5px!important;line-height:1.5!important;margin:0!important}
+.cardFoot{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:8px!important;margin-top:auto!important;padding-top:11px!important;border-top:2px solid #e7dccd!important}
+.cardFoot a{color:var(--gp-sky)!important;font-weight:800!important;font-size:13px!important}
+.coverageTitle span{color:var(--gp-ink-soft)!important;font-size:12.5px!important;font-weight:700!important}
+.compareLine{border-bottom:1.5px solid #e7dccd!important;padding:10px 0!important;font-size:13px!important}
+.compareLine span{color:var(--gp-ink-soft)!important;font-weight:600!important}
+.compareLine b{color:var(--gp-ink)!important;font-weight:800!important}
+.loadingState{background:var(--gp-sun-soft)!important;border:2px solid var(--gp-ink)!important;border-radius:14px!important;color:var(--gp-ink)!important;font-weight:800!important;padding:16px!important;box-shadow:var(--gp-shadow-sm)}
+.emptyState{color:var(--gp-ink)!important}
+.emptyState svg{color:var(--gp-coral)!important}
+.agentChatPanel{background:var(--gp-card)!important;border:2.5px solid var(--gp-ink)!important;box-shadow:var(--gp-shadow)!important;padding:16px!important}
+.reqChips{display:flex;flex-wrap:wrap;gap:7px;margin:10px 0}
+.reqChip{background:var(--gp-paper);border:1.5px solid var(--gp-ink);color:var(--gp-ink);padding:4px 10px;border-radius:999px;font-size:12px;font-weight:700}
+button:disabled{opacity:.65!important}
+.accent:disabled{background:#e5d8c8!important;color:#5c6170!important;border-color:#9e958a!important;box-shadow:none!important}
+.diagnostics summary{color:var(--gp-ink)!important;font-weight:800!important}
+.diagnosticRow{background:var(--gp-paper)!important;border:1.5px solid var(--gp-ink)!important;border-radius:10px!important;padding:10px!important;margin-top:8px!important;color:var(--gp-ink)!important}
+.diagnosticRow pre{color:var(--gp-ink-soft)!important;background:var(--gp-card)!important;border-radius:8px;padding:8px;overflow:auto}
+.executionState,.executionAlert,.harnessRuntimeSummary,.harnessRunCounts>div,.harnessGateBreakdown span,.harnessOutputGrid>div,.harnessDesignPrinciple,.harnessArchitectureDetails,.harnessSkillAudit{background:var(--gp-paper)!important;border:1.5px solid var(--gp-ink)!important;color:var(--gp-ink)!important}
+.executionStep:not(:last-child):before{background:#cfc2b2!important}
+.executionNode{background:var(--gp-card)!important;border:2px solid var(--gp-ink)!important;color:var(--gp-ink)!important}
+.executionStepBody strong{color:var(--gp-ink)!important}
+.executionStepBody small,.executionMeta span,.executionFootnote{color:var(--gp-ink-soft)!important}
+.executionDetails{border-top:1.5px dashed #cfc2b2!important}
+.executionDetails summary{color:var(--gp-ink)!important}
+.harnessArchitectureRibbon span{background:var(--gp-mint-soft)!important;border:1.5px solid var(--gp-ink)!important;color:var(--gp-ink)!important}
+.harnessLayerType,.harnessLayerType span,.harnessArchitectureCaption,.harnessOutputLabel,.harnessArchitectureIntro,.harnessArchitectureDisclaimer,.harnessSkillRows{color:var(--gp-ink-soft)!important}
+.harnessLayerContent strong{color:var(--gp-ink)!important}
+.harnessLayerContent p{color:var(--gp-ink-soft)!important}
+.compareDock{padding:12px clamp(16px,4vw,48px)!important}
+.compareDock span{color:var(--gp-ink)!important;font-weight:800!important}
+
 @media(max-width:640px){
  .topbar{height:auto;flex-wrap:wrap;padding:10px 14px 0;gap:8px}
  nav{order:3;width:100%;justify-content:flex-start;margin-top:2px;gap:6px}
