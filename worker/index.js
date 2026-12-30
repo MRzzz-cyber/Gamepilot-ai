@@ -1368,4 +1368,24 @@ if(url.pathname==='/api/clubs'&&request.method==='GET'){
  const discover=url.searchParams.get('discover')!=='0';
  return json(await collectDeltaClubs(env,{refresh,discover}));
 }
-if(url.pathname.startsWith('/api/'))return json({error:'接口不存在'},404);return env.ASSETS.fetch(request)}};
+if(url.pathname==='/api/clubs/submit'&&request.method==='POST'){
+ let b;try{b=await request.json()}catch{return json({error:'无效JSON'},400)}
+ const {saveClubSubmission}=await import('./db.js');
+ const res=await saveClubSubmission(env,b);
+ return json(res,res.ok?200:(res.status||400));
+}
+if(url.pathname==='/api/clubs/feedback'&&request.method==='POST'){
+ let b;try{b=await request.json()}catch{return json({error:'无效JSON'},400)}
+ const {saveClubFeedback}=await import('./db.js');
+ const res=await saveClubFeedback(env,b);
+ return json(res,res.ok?200:(res.status||400));
+}
+if(url.pathname.startsWith('/api/'))return json({error:'接口不存在'},404);return env.ASSETS.fetch(request)},
+async scheduled(_event,env,ctx){
+ const run=async()=>{
+  const {collectDeltaClubs}=await import('./clubs.js');
+  await collectDeltaClubs(env,{refresh:true,discover:true});
+ };
+ if(ctx?.waitUntil)ctx.waitUntil(run());
+ else await run();
+}};

@@ -907,6 +907,128 @@ output {
   flex: none;
   margin-top: 2px;
 }
+.headBtns {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+}
+.refreshBtn.accentOutline {
+  border-color: #5b7e3c;
+  color: var(--mint);
+  background: #1a271b;
+}
+.askBox,
+.fbBox {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 11px 12px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: var(--box);
+}
+.askHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #e6efed;
+}
+.askBox p {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.55;
+  color: var(--muted);
+}
+.fbBox > span {
+  font-size: 12px;
+  color: var(--muted);
+}
+.fbChips,
+.typeChips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.fbChips button,
+.typeChips button {
+  min-height: 32px;
+  padding: 0 10px;
+  font-size: 12px;
+  border: 1px solid var(--line);
+  background: #101617;
+  color: var(--muted);
+  border-radius: 8px;
+}
+.fbChips button[aria-pressed="true"],
+.typeChips button[aria-pressed="true"] {
+  color: var(--mint);
+  border-color: #8bbd60;
+  background: #233426;
+}
+.fbMsg {
+  margin: 0;
+  font-size: 12px;
+  color: var(--mint);
+}
+.submitSheet {
+  max-height: 92vh;
+  overflow-y: auto;
+}
+.subIntro {
+  margin: 0;
+  font-size: 12px;
+  color: var(--muted);
+}
+.submitForm {
+  max-width: none;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.submitForm label {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-size: 13px;
+  color: #e6efed;
+}
+.submitForm input {
+  background: #101617;
+  font-size: 14px;
+}
+.typePicker {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #e6efed;
+}
+.submitError {
+  margin: 0;
+  font-size: 13px;
+  color: #ffcb85;
+}
+.submitDone {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.submitDone p {
+  margin: 0;
+  font-size: 14px;
+  color: var(--mint);
+}
+.submitActions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
 @media (max-width: 620px) {
   .contactBackdrop {
     align-items: flex-end;

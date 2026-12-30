@@ -414,7 +414,7 @@ function Player() {
       <header>
         <span>
           <ChevronsUp size={26} strokeWidth={3.5} />
-          GamePilot
+          比价猫
         </span>
         <a href="?dev">
           其他游戏 <ArrowUpRight size={15} />

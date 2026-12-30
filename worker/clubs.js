@@ -1089,7 +1089,7 @@ function dedupeOffers(list) {
 export async function collectDeltaClubs(env, options = {}) {
   const wantDiscover = options.discover !== false;
   const forceRefresh = options.refresh === true;
-  const cacheUrl = `https://gamepilot-cache.internal/api/clubs?v=4&discover=${wantDiscover ? '1' : '0'}`;
+  const cacheUrl = `https://gamepilot-cache.internal/api/clubs?v=5&discover=${wantDiscover ? '1' : '0'}`;
   const cache = typeof caches !== 'undefined' && caches?.default ? caches.default : null;
 
   if (cache && !forceRefresh) {
@@ -1119,12 +1119,24 @@ export async function collectDeltaClubs(env, options = {}) {
   }
 
   offers = dedupeOffers(offers);
+  const { ensureClubSnapshots, hasD1 } = await import('./db.js');
+  const dbConfigured = hasD1(env);
+  let snapshot = { saved: false, reason: 'db_not_configured', inserted_history: 0 };
+  if (dbConfigured && offers.length > 0) {
+    snapshot = await ensureClubSnapshots(env, offers);
+    if (snapshot.saved && Array.isArray(snapshot.offers)) {
+      offers = snapshot.offers;
+    }
+  }
   const clubs = [...new Set(offers.map((x) => x.club))];
   const payload = {
     game: '三角洲行动',
     fetched_at: new Date().toISOString(),
     elapsed_ms: Date.now() - started,
     cached: false,
+    db_configured: dbConfigured,
+    storage_mode: snapshot.saved ? 'd1' : 'edge_cache',
+    history_updated: snapshot.inserted_history || 0,
     club_count: clubs.length,
     offer_count: offers.length,
     clubs,

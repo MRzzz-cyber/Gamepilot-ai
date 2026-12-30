@@ -55,8 +55,242 @@ function fmtShortDate(iso) {
   });
 }
 
+const FEEDBACK_OPTIONS = [
+  ["price_up", "价格已涨"],
+  ["expired", "已失效"],
+  ["hidden_fee", "有隐藏加价"],
+  ["verified_good", "规则靠谱"],
+];
+
+const LOCAL_FB_KEY = "bijiamiao_club_feedback_v1";
+
+function readLocalFeedback() {
+  try {
+    return JSON.parse(localStorage.getItem(LOCAL_FB_KEY) || "{}") || {};
+  } catch {
+    return {};
+  }
+}
+
+function writeLocalFeedback(map) {
+  try {
+    localStorage.setItem(LOCAL_FB_KEY, JSON.stringify(map));
+  } catch {
+    // Ignore storage quota / privacy mode errors.
+  }
+}
+
+function buildAskScript(item) {
+  const mode = item.difficulty && item.difficulty !== "未注明" ? item.difficulty : "对应";
+  const target = item.guarantee_label ? `保 ${item.guarantee_label}` : item.title;
+  return `你好，在比价猫看到你们的「${item.title}」（${fmtPrice(item)} · ${target}），下单前确认 3 个问题：1. ${mode}这一单派哪一档打手，有没有考核标准？2. 炸单怎么补保底、追缴怎么赔、哪些情况不补？3. 能不能全程录屏或看回放，${fmtPrice(item)} 是最终到手价吗？`;
+}
+
+function copyTextFallback(value) {
+  if (navigator.clipboard?.writeText) {
+    return navigator.clipboard.writeText(value);
+  }
+  return new Promise((resolve) => {
+    const input = document.createElement("textarea");
+    input.value = value;
+    input.style.position = "fixed";
+    input.style.opacity = "0";
+    document.body.appendChild(input);
+    input.select();
+    document.execCommand("copy");
+    document.body.removeChild(input);
+    resolve();
+  });
+}
+
+function SubmitClubModal({ onClose }) {
+  const [clubName, setClubName] = useState("");
+  const [serviceTypes, setServiceTypes] = useState(["护航保底"]);
+  const [sourceUrl, setSourceUrl] = useState("");
+  const [contactChannel, setContactChannel] = useState("");
+  const [note, setNote] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const [result, setResult] = useState(null);
+  const [copied, setCopied] = useState(false);
+
+  useEffect(() => {
+    const onKey = (e) => {
+      if (e.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [onClose]);
+
+  const toggleType = (label) => {
+    setServiceTypes((prev) =>
+      prev.includes(label) ? prev.filter((x) => x !== label) : [...prev, label],
+    );
+  };
+
+  async function handleSubmit(e) {
+    e.preventDefault();
+    if (busy) return;
+    setError("");
+    setBusy(true);
+    try {
+      const res = await fetch("/api/clubs/submit", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          club_name: clubName,
+          service_types: serviceTypes.length ? serviceTypes : ["护航保底"],
+          source_url: sourceUrl,
+          contact_channel: contactChannel,
+          note,
+        }),
+      });
+      const json = await res.json();
+      if (!res.ok || !json.ok) {
+        setError(json.error || "提交失败，请检查填写内容");
+      } else {
+        setResult(json);
+      }
+    } catch {
+      setError("网络请求失败，请稍后重试。");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function copySummary() {
+    const sub = result?.submission;
+    if (!sub) return;
+    const text = `【比价猫 · 俱乐部报料】\n俱乐部：${sub.club_name}\n服务类型：${sub.service_types}\n公开联系方式：${sub.contact_channel}${sub.source_url ? `\n价目/官网：${sub.source_url}` : ""}${sub.note ? `\n补充说明：${sub.note}` : ""}`;
+    await copyTextFallback(text);
+    setCopied(true);
+    setTimeout(() => setCopied(false), 1800);
+  }
+
+  return (
+    <div
+      className="contactBackdrop"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="submit-club-title"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
+    >
+      <div className="contactSheet submitSheet">
+        <div className="contactHead">
+          <div>
+            <small>免费收录 · 客观展示</small>
+            <h3 id="submit-club-title">俱乐部入驻 / 玩家报料</h3>
+            <p className="subIntro">
+              提供官网链接或公开联系方式，核实后加入比价列表，不收取排名费用。
+            </p>
+          </div>
+          <button
+            type="button"
+            className="contactClose"
+            aria-label="关闭报料窗口"
+            onClick={onClose}
+          >
+            <X size={20} />
+          </button>
+        </div>
+
+        {result ? (
+          <div className="submitDone">
+            <p>{result.message}</p>
+            <div className="submitActions">
+              <button type="button" className="primary" onClick={copySummary}>
+                {copied ? (
+                  <>
+                    <Check size={16} /> 已复制报料文本
+                  </>
+                ) : (
+                  <>
+                    <Copy size={16} /> 复制标准报料文本
+                  </>
+                )}
+              </button>
+              <button type="button" className="refreshBtn" onClick={onClose}>
+                返回列表
+              </button>
+            </div>
+          </div>
+        ) : (
+          <form className="submitForm" onSubmit={handleSubmit}>
+            <label>
+              俱乐部名称 *
+              <input
+                required
+                maxLength={48}
+                placeholder="例如：XX 电竞俱乐部"
+                value={clubName}
+                onChange={(e) => setClubName(e.target.value)}
+              />
+            </label>
+            <div className="typePicker">
+              <span>主营服务</span>
+              <div className="typeChips">
+                {["护航保底", "体验单", "跑刀单", "时长陪玩"].map((t) => (
+                  <button
+                    key={t}
+                    type="button"
+                    aria-pressed={serviceTypes.includes(t)}
+                    onClick={() => toggleType(t)}
+                  >
+                    {t}
+                  </button>
+                ))}
+              </div>
+            </div>
+            <label>
+              公开联系方式 *
+              <input
+                required
+                maxLength={120}
+                placeholder="微信号 / QQ / 官网客服链接"
+                value={contactChannel}
+                onChange={(e) => setContactChannel(e.target.value)}
+              />
+            </label>
+            <label>
+              官网或价目表链接（选填）
+              <input
+                type="url"
+                maxLength={300}
+                placeholder="https://..."
+                value={sourceUrl}
+                onChange={(e) => setSourceUrl(e.target.value)}
+              />
+            </label>
+            <label>
+              保底/炸单规则或备注（选填）
+              <input
+                maxLength={300}
+                placeholder="例如：机密炸单+20W，全程录屏"
+                value={note}
+                onChange={(e) => setNote(e.target.value)}
+              />
+            </label>
+            {error && (
+              <p role="alert" className="submitError">
+                {error}
+              </p>
+            )}
+            <button type="submit" className="primary" disabled={busy}>
+              {busy ? "提交中…" : "提交报料"}
+            </button>
+          </form>
+        )}
+      </div>
+    </div>
+  );
+}
+
 function ContactModal({ item, onClose }) {
   const [copiedKey, setCopiedKey] = useState("");
+  const [fbState, setFbState] = useState(() => readLocalFeedback()[item?.id] || "");
+  const [fbMsg, setFbMsg] = useState("");
   const contacts = Array.isArray(item?.contacts) ? item.contacts : [];
 
   useEffect(() => {
@@ -68,19 +302,26 @@ function ContactModal({ item, onClose }) {
   }, [onClose]);
 
   async function copyValue(key, value) {
+    await copyTextFallback(value);
+    setCopiedKey(key);
+    setTimeout(() => setCopiedKey(""), 1800);
+  }
+
+  async function sendFeedback(kind) {
+    setFbState(kind);
+    const local = readLocalFeedback();
+    local[item.id] = kind;
+    writeLocalFeedback(local);
     try {
-      await navigator.clipboard.writeText(value);
-      setCopiedKey(key);
-      setTimeout(() => setCopiedKey(""), 1800);
+      const res = await fetch("/api/clubs/feedback", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ offer_id: item.id, club: item.club, kind }),
+      });
+      const json = await res.json();
+      setFbMsg(json.message || "已记录反馈");
     } catch {
-      const input = document.createElement("input");
-      input.value = value;
-      document.body.appendChild(input);
-      input.select();
-      document.execCommand("copy");
-      document.body.removeChild(input);
-      setCopiedKey(key);
-      setTimeout(() => setCopiedKey(""), 1800);
+      setFbMsg("已在当前浏览器记录反馈");
     }
   }
 
@@ -180,6 +421,45 @@ function ContactModal({ item, onClose }) {
           </div>
         )}
 
+        <div className="askBox">
+          <div className="askHead">
+            <span>下单前必问 3 句话</span>
+            <button
+              type="button"
+              className={copiedKey === "ask" ? "copyBtn copied" : "copyBtn"}
+              onClick={() => copyValue("ask", buildAskScript(item))}
+            >
+              {copiedKey === "ask" ? (
+                <>
+                  <Check size={14} /> 已复制
+                </>
+              ) : (
+                <>
+                  <Copy size={14} /> 复制话术
+                </>
+              )}
+            </button>
+          </div>
+          <p>{buildAskScript(item)}</p>
+        </div>
+
+        <div className="fbBox">
+          <span>报价有误或踩坑？点一下反馈</span>
+          <div className="fbChips">
+            {FEEDBACK_OPTIONS.map(([key, label]) => (
+              <button
+                key={key}
+                type="button"
+                aria-pressed={fbState === key}
+                onClick={() => sendFeedback(key)}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+          {fbMsg && <small className="fbMsg">{fbMsg}</small>}
+        </div>
+
         <div className="contactRisk">
           <ShieldAlert size={16} />
           <span>
@@ -245,6 +525,9 @@ function ClubCard({
       <div className="clubFacts">
         {item.guarantee_label && (
           <span className="fact strong">保 {item.guarantee_label}</span>
+        )}
+        {item.history_7d?.is_lowest_7d && (
+          <span className="fact strong">近7天最低</span>
         )}
         {item.order_count > 0 && (
           <span className="fact">已点单 {item.order_count.toLocaleString("zh-CN")}</span>
@@ -561,6 +844,7 @@ export default function Club({ active = true }) {
   const [selected, setSelected] = useState([]);
   const [compareOpen, setCompareOpen] = useState(false);
   const [contactItem, setContactItem] = useState(null);
+  const [submitOpen, setSubmitOpen] = useState(false);
   const loadedRef = useRef(false);
   const posRef = useRef(0);
 
@@ -720,15 +1004,24 @@ export default function Club({ active = true }) {
       <div className="clubHead">
         <div className="clubTitleRow">
           <h2>全网俱乐部报价</h2>
-          <button
-            type="button"
-            className="refreshBtn"
-            disabled={busy}
-            onClick={() => loadClubs(true)}
-          >
-            <RefreshCw size={14} className={busy ? "spin" : ""} />
-            {busy ? "采集中" : "重新采集"}
-          </button>
+          <div className="headBtns">
+            <button
+              type="button"
+              className="refreshBtn accentOutline"
+              onClick={() => setSubmitOpen(true)}
+            >
+              <Plus size={14} /> 入驻/报料
+            </button>
+            <button
+              type="button"
+              className="refreshBtn"
+              disabled={busy}
+              onClick={() => loadClubs(true)}
+            >
+              <RefreshCw size={14} className={busy ? "spin" : ""} />
+              {busy ? "采集中" : "重新采集"}
+            </button>
+          </div>
         </div>
         <p aria-live="polite">
           {busy && !data
@@ -1031,6 +1324,10 @@ export default function Club({ active = true }) {
           item={contactItem}
           onClose={() => setContactItem(null)}
         />
+      )}
+
+      {submitOpen && (
+        <SubmitClubModal onClose={() => setSubmitOpen(false)} />
       )}
     </section>
   );
