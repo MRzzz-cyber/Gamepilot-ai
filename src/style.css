@@ -330,6 +330,10 @@ nav button:hover:not(:disabled){color:var(--gp-ink);background:var(--gp-sun-soft
 .harnessLayerRail span,.harnessExplorerKicker,.harnessExplorerTitle svg{color:var(--gp-ink)!important}
 .harnessLayerContent{background:var(--gp-paper)!important;border:2px solid var(--gp-ink)!important;color:var(--gp-ink)!important}
 .executionStep.finished .executionNode{background:var(--gp-mint-bright)!important;color:var(--gp-ink)!important;border:2px solid var(--gp-ink)!important}
+.sideNote{background:var(--gp-sun-soft)!important;border:2px solid var(--gp-ink)!important;color:var(--gp-ink)!important;border-radius:10px!important;padding:10px 12px!important;font-weight:600!important}
+.statGrid>div{background:var(--gp-card)!important;border:2px solid var(--gp-ink)!important;color:var(--gp-ink)!important;border-radius:12px!important;box-shadow:var(--gp-shadow-sm)!important}
+.statGrid small{color:var(--gp-ink-soft)!important}
+.statGrid strong{color:var(--gp-coral)!important}
 
 @media(max-width:640px){
  .topbar{height:auto;flex-wrap:wrap;padding:10px 14px 0;gap:8px}

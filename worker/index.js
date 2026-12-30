@@ -662,17 +662,26 @@ const DELTA_INITIAL_MAX_SOURCE_REQUESTS=42;
 const DELTA_INITIAL_TIMEOUT_MS=24000;
 const DELTA_NEAR_BUDGET_WINDOW=9;
 const TAO_DELTA='https://www.taoshouyou.com/game/sanjiaozhouxingdong-36881-0-0';
+const TAO_GAMES={
+ '三角洲行动':{base:TAO_DELTA,title:'三角洲行动'},
+ '王者荣耀':{base:'https://www.taoshouyou.com/game/wangzherongyao-2256-0-0',title:'王者荣耀'},
+ '和平精英':{base:'https://www.taoshouyou.com/game/hepingjingying-6270-0-0',title:'和平精英'},
+ 'DNF手游':{base:'https://www.taoshouyou.com/game/dnfshouyou-36020-0-0',title:'地下城与勇士'},
+ '暗区突围':{base:'https://www.taoshouyou.com/game/anqutuwei-27226-0-0',title:'暗区突围'},
+ '火影忍者':{base:'https://www.taoshouyou.com/game/huoyingrenzhe-2379-0-0',title:'火影忍者'}
+};
 const TAO_BUCKET_MINIMUMS=[0,50,100,500,1000,2000];
 const TAO_PAGE_QUERY='?quotaid=0&isinsurance=0&isCertificationShop=2&isActivity=0&tags=&isPreviewRank=0&bornType=-1&popularize=0&antiAddictionStatus=0';
 
-function taoListingUrl(bucket,page){
- return TAO_DELTA+'/0-0-0-0-'+bucket+'-13-0-0-0-'+page+TAO_PAGE_QUERY;
+function taoListingUrl(bucket,page,base=TAO_DELTA){
+ return base+'/0-0-0-0-'+bucket+'-13-0-0-0-'+page+TAO_PAGE_QUERY;
 }
 
 function taoListingCards(html,game){
  const starts=[...html.matchAll(/<a\b[^>]*\bclass=["']acc-img\b[^"']*["'][^>]*\bhref=["'](\/taoid_(\d{6,16})\.html)["'][^>]*>/gi)];
  const results=new Map();
  let parsed=0;
+ const isDelta=isDeltaGame(game?.name);
  for(const [i,card] of starts.entries()){
   const [,path,id]=card;
   if(results.has(id))continue;
@@ -687,19 +696,25 @@ function taoListingCards(html,game){
   parsed++;
   if(/上号充值|代充续充|已售出|已下架/.test(titleBlock))continue;
   const sub=section.match(/<div class=["']line-1 sub["'][^>]*>([\s\S]*?)<\/div>/i)?.[1]||'';
-  const server=decodeEntities(sub.replace(/<[^>]*>/g,'')).split('|')[0].trim()||null;
-  const deltaAttributes=deltaListingAttributes(title);
+  const rawServer=decodeEntities(sub.replace(/<[^>]*>/g,'')).split('|')[0].trim()||null;
+  const server=rawServer?rawServer.replace(/^iOS\s*/i,'苹果'):null;
+  const deltaAttributes=isDelta?deltaListingAttributes(title):null;
+  const skinsMatch=game?.name==='王者荣耀'?title.match(/(?:皮肤\s*[:：]?\s*(\d{1,4})|(\d{1,4})\s*皮肤)/u):null;
+  const heroesMatch=game?.name==='王者荣耀'?title.match(/(?:英雄\s*[:：]?\s*(\d{1,4})|(\d{1,4})\s*英雄)/u):null;
+  const skins=skinsMatch?Number(skinsMatch[1]||skinsMatch[2]):null;
+  const heroes=heroesMatch?Number(heroesMatch[1]||heroesMatch[2]):null;
+  const realname=deltaAttributes?.realname??(/(?:不可二次实名|不可二改|不支持二次实名)/u.test(title)?false:/(?:可二次实名|支持二次实名|可二改)/u.test(title)?true:null);
   results.set(id,{id:'taoshouyou.com:'+id,game:game.name,platform:'淘手游',
-   url:'https://www.taoshouyou.com'+path,title:title.slice(0,240),delta_attributes:deltaAttributes,description:'三角洲行动 · 淘手游商品列表',
+   url:'https://www.taoshouyou.com'+path,title:title.slice(0,240),delta_attributes:deltaAttributes,description:game.name+' · 淘手游商品列表',
    server,price,price_evidence:'tao_category_visible_price',price_source_label:'淘手游列表标价',
    status:'unverified',game_confirmed:true,kind:'paged_category_lead',
-   realname:deltaAttributes.realname,skins:null,heroes:null,verification:'源站列表标价，详情和在售状态待核验'});
+   realname,skins,heroes,verification:'源站列表标价，详情和在售状态待核验'});
  }
  return {items:[...results.values()],parsed};
 }
 
-async function taoDeltaPage(game,bucket,page,timeoutMs=8500){
- const url=taoListingUrl(bucket,page);
+async function taoGamePage(cfg,game,bucket,page,timeoutMs=8500){
+ const url=taoListingUrl(bucket,page,cfg.base);
  const trace={tool:'discover_taoshouyou.com',source_url:url,result:{bucket,page,detail_pages:0}};
  const result=trace.result;
  try{
@@ -707,7 +722,7 @@ async function taoDeltaPage(game,bucket,page,timeoutMs=8500){
   if(!response.ok){Object.assign(result,{status:'http_error',http_status:response.status});return {trace};}
   const html=(await response.text()).slice(0,650000);
   const title=html.match(/<title[^>]*>([^<]+)<\/title>/i)?.[1]||'';
-  if(!title.includes('三角洲行动')||!/\bid=["']account-list["']/i.test(html)||
+  if((cfg.title&&!title.includes(cfg.title))||!/\bid=["']account-list["']/i.test(html)||
    Number(html.match(/\bdata-current-page=["'](\d+)["']/i)?.[1])!==page){
    result.status='unexpected_category_or_page';result.error='目录内容或页码未核实';return {trace};
   }
@@ -716,7 +731,7 @@ async function taoDeltaPage(game,bucket,page,timeoutMs=8500){
   const pageCount=pagination&&Number(pagination[1])===page?Number(pagination[2]):null;
   const nextHref=html.match(/<a\s+href=["']([^"']+)["'][^>]*>\s*下一页\s*<\/a>/i)?.[1];
   const next=nextHref?new URL(decodeEntities(nextHref.trim()),url):null;
-  const nextPage=next?.href===taoListingUrl(bucket,page+1)?page+1:null;
+  const nextPage=next?.href===taoListingUrl(bucket,page+1,cfg.base)?page+1:null;
   if((pageCount>page||next)&&!nextPage){
    result.status='unexpected_pagination';result.error='源站下一页未核实';return {trace};
   }
@@ -729,6 +744,9 @@ async function taoDeltaPage(game,bucket,page,timeoutMs=8500){
   result.status='fetch_failed';result.error=String(e?.name||'fetch_failed');
   return {trace};
  }
+}
+async function taoDeltaPage(game,bucket,page,timeoutMs=8500){
+ return taoGamePage(TAO_GAMES['三角洲行动'],game,bucket,page,timeoutMs);
 }
 
 function taoPriceBuckets(budget){
@@ -907,6 +925,11 @@ async function sanleDnfPage(game,bucket,page,timeoutMs,budget){
 
 const PAGED_ACCOUNT_CATALOGUES=new Map([
  ['三角洲行动',{platform:'淘手游',readPage:taoDeltaPage,buckets:taoPriceBuckets,readAhead:true,versions:['国服']}],
+ ['王者荣耀',{platform:'淘手游',readPage:(g,b,p,t)=>taoGamePage(TAO_GAMES['王者荣耀'],g,b,p,t),buckets:taoPriceBuckets,readAhead:true,versions:['国服']}],
+ ['和平精英',{platform:'淘手游',readPage:(g,b,p,t)=>taoGamePage(TAO_GAMES['和平精英'],g,b,p,t),buckets:taoPriceBuckets,readAhead:true,versions:['国服']}],
+ ['DNF手游',{platform:'淘手游',readPage:(g,b,p,t)=>taoGamePage(TAO_GAMES['DNF手游'],g,b,p,t),buckets:taoPriceBuckets,readAhead:true,versions:['国服']}],
+ ['暗区突围',{platform:'淘手游',readPage:(g,b,p,t)=>taoGamePage(TAO_GAMES['暗区突围'],g,b,p,t),buckets:taoPriceBuckets,readAhead:true,versions:['国服']}],
+ ['火影忍者',{platform:'淘手游',readPage:(g,b,p,t)=>taoGamePage(TAO_GAMES['火影忍者'],g,b,p,t),buckets:taoPriceBuckets,readAhead:true,versions:['国服']}],
  ['地下城与勇士',{platform:'三乐网',readPage:sanleDnfPage,buckets:()=>[1],versions:['国服','PC版']}]
 ]);
 function pagedAccountCatalogue(game){
@@ -919,7 +942,7 @@ async function discover(query,filters,req,env,options={}){
  if(!game)return {candidates:[],trace:[{tool:'resolve_game',result:{error:'missing_game_name'}}],reason:'missing_game_name',message:'请提供具体游戏名称，例如「找鸣潮账号」'};
  const page=options.page||1;
  const adapter=pagedAccountCatalogue(game);
- const useCatalogue=adapter&&(!filters.requested_version||adapter.versions.includes(filters.requested_version));
+ const useCatalogue=adapter&&!(game.name==='王者荣耀'&&(filters.realname==='yes'||filters.realname==='no'))&&(!filters.requested_version||adapter.versions.includes(filters.requested_version));
  if(useCatalogue){
   if(page>1&&!validCatalogueCursor(options.cursor,adapter.buckets(req.budget),page))return {candidates:[],trace,reason:'invalid_cursor',pageError:true};
   const [feed,preview]=await Promise.all([collectPricedCatalogue(adapter,game,req,page,options.cursor),page===1?pzdsAccountPreview(game):null]);
@@ -1036,8 +1059,8 @@ async function discover(query,filters,req,env,options={}){
    trace.push({tool:'browser_category_'+d.host,source_url:category.url,result:{status:rendered.status,detail_pages:added,rendered:true},duration_ms:Date.now()-start});
   }
  }
- // Official 5173 account marketplace fallback: submit the game via the public site's search UI.
- if(!options.retry&&typeof env?.BROWSER?.quickAction==='function'&&![...results.values()].some(x=>x.platform==='5173')){
+ // Official 5173 account marketplace fallback: only run slow headless browser search when we found zero leads.
+ if(!options.retry&&results.size===0&&typeof env?.BROWSER?.quickAction==='function'&&![...results.values()].some(x=>x.platform==='5173')){
   let status='not_run',added=0,attempts=[],ms=0;
   const start=Date.now();
   try{
@@ -1263,7 +1286,7 @@ export default {async fetch(request,env){const url=new URL(request.url);if(url.p
   ['找500元的明日方舟账号','明日方舟'],
   ['地下城勇士 1000 元的账号','地下城与勇士','三乐网'],
   ['DNF端游1000元以内的账号','地下城与勇士','三乐网'],
-  ['DNF手游1000元以内的账号','DNF手游',null]
+  ['DNF手游1000元以内的账号','DNF手游','淘手游']
  ];
  const checks=cases.map(([query,expected,expectedMarketplace])=>{
   const game=resolveGame(query,{game:'原神'});

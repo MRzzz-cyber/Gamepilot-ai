@@ -694,7 +694,7 @@ test('universal smoke distinguishes game aliases, editions, native feeds, and in
  for(const [query,game,source] of [
   ['地下城勇士 1000 元的账号','地下城与勇士','三乐网'],
   ['DNF端游1000元以内的账号','地下城与勇士','三乐网'],
-  ['DNF手游1000元以内的账号','DNF手游',null],
+  ['DNF手游1000元以内的账号','DNF手游','淘手游'],
   ['1000元以内的三角洲账号','三角洲','淘手游'],
   ['找500元的明日方舟账号','明日方舟',null]
  ]){
