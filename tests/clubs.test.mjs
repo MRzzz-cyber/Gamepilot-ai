@@ -8,6 +8,7 @@ import {
   parseDfpeiwan,
   parseShiyuan17173,
   parseSinaClubPost,
+  parseTangzhoudjDetail,
 } from "../worker/clubs.js";
 
 test("parseDfpeiwan extracts package groups, mobile/pc prices, unit cost, and hourly companion rates", () => {
@@ -152,11 +153,37 @@ test("collectDeltaClubs fails closed when sources block or return HTTP errors", 
   try {
     const res = await collectDeltaClubs({}, { discover: false, refresh: true });
     assert.equal(res.offer_count, 0);
-    assert.equal(res.sources.length, 4);
+    assert.equal(res.sources.length, 5);
     assert.ok(res.sources.every((s) => s.ok === false));
   } finally {
     globalThis.fetch = realFetch;
   }
+});
+
+test("parseTangzhoudjDetail extracts direct ordering SKU, guarantee, order count, and contacts", () => {
+  const html = `
+    <html><body>
+      <h1>热门单・268・绝密.</h1>
+      <div>￥ 268.00 / 次</div>
+      <div>已点单：13141</div>
+      <p>保底888W 联系电话：19078801967 客服邮箱：help@example.com</p>
+    </body></html>
+  `;
+  const offer = parseTangzhoudjDetail(
+    html,
+    "https://www.tangzhoudj.com/ywnr/detail?id=406",
+    "热门单・268・绝密.",
+    { id: "tz", club: "棠舟电竞", label: "棠舟电竞官网商品页" },
+    "2026-12-30T14:00:00Z",
+  );
+  assert.equal(offer.price, 268);
+  assert.equal(offer.guarantee_wan, 888);
+  assert.equal(offer.order_count, 13141);
+  assert.equal(offer.source_role, "order_page");
+  assert.equal(offer.order_url, "https://www.tangzhoudj.com/ywnr/detail?id=406");
+  assert.equal(isActionableOffer(offer), true);
+  assert.equal(isActionableOffer({ source_role: "article_ref", contacts: [] }), false);
+  assert.ok(offer.contacts.some((c) => c.type === "phone" && c.value === "19078801967"));
 });
 
 test("worker routes /api/clubs via dynamic import to keep search tests standalone", () => {
@@ -168,6 +195,7 @@ test("worker routes /api/clubs via dynamic import to keep search tests standalon
 import {
   filterClubOffers,
   groupOffersByCategory,
+  isActionableOffer,
   sortClubOffers,
 } from "../src/clubFilter.js";
 

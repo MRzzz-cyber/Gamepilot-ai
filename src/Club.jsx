@@ -21,6 +21,7 @@ import {
   PRICE_BANDS,
   filterClubOffers,
   groupOffersByCategory,
+  isActionableOffer,
   sortClubOffers,
 } from "./clubFilter";
 
@@ -198,9 +199,15 @@ function ClubCard({
   onToggle,
   onContact,
 }) {
-  const hasDirect = item.contacts?.length > 0;
+  const isOrderPage = item.source_role === "order_page";
+  const actionable = isActionableOffer(item);
+  const btnLabel = isOrderPage
+    ? "去下单/联系"
+    : actionable
+      ? "联系购买"
+      : "查看原文";
   return (
-    <article className="clubCard">
+    <article className={actionable ? "clubCard" : "clubCard refCard"}>
       <div className="line">
         <strong>{fmtPrice(item)}</strong>
         <span
@@ -219,8 +226,12 @@ function ClubCard({
 
       <div className="clubMeta">
         <span className="clubName">{item.club}</span>
-        {item.source_kind === "search_snippet" && (
-          <span className="tag dim">搜索摘要</span>
+        {isOrderPage ? (
+          <span className="tag good">官网直达</span>
+        ) : actionable ? (
+          <span className="tag good">有联系方式</span>
+        ) : (
+          <span className="tag dim">资讯参考 · 无购买入口</span>
         )}
         <span className="tag">{item.region}</span>
         {item.device !== "未注明" && <span className="tag">{item.device}</span>}
@@ -234,6 +245,9 @@ function ClubCard({
       <div className="clubFacts">
         {item.guarantee_label && (
           <span className="fact strong">保 {item.guarantee_label}</span>
+        )}
+        {item.order_count > 0 && (
+          <span className="fact">已点单 {item.order_count.toLocaleString("zh-CN")}</span>
         )}
         {item.team_size && <span className="fact">{item.team_size}</span>}
         {item.compensation && <span className="fact">{item.compensation}</span>}
@@ -249,20 +263,33 @@ function ClubCard({
           rel="noreferrer"
           title={item.source_label}
         >
-          {item.source_kind === "search_snippet"
-            ? "搜索来源"
-            : item.published_at || "公开来源"}
+          {isOrderPage
+            ? "商品页"
+            : item.source_kind === "search_snippet"
+              ? "搜索来源"
+              : item.published_at || "公开来源"}
           <ArrowUpRight size={14} />
         </a>
         <div className="cardBtns">
-          <button
-            type="button"
-            className={hasDirect ? "contactBtn hasDirect" : "contactBtn"}
-            onClick={onContact}
-          >
-            <MessageCircle size={14} />
-            {hasDirect ? "联系购买" : "原页联系"}
-          </button>
+          {actionable ? (
+            <button
+              type="button"
+              className="contactBtn hasDirect"
+              onClick={onContact}
+            >
+              <MessageCircle size={14} />
+              {btnLabel}
+            </button>
+          ) : (
+            <a
+              className="contactBtn refLink"
+              href={item.source_url}
+              target="_blank"
+              rel="noreferrer"
+            >
+              查看原文 <ArrowUpRight size={13} />
+            </a>
+          )}
           <button
             type="button"
             disabled={!activePick && disableAdd}
@@ -337,16 +364,26 @@ function ClubCompare({ items, close, onContact }) {
     ["发布日期", (x) => x.published_at || "未注明"],
     [
       "联系方式",
-      (x) => (
-        <button
-          type="button"
-          className={x.contacts?.length ? "contactBtn hasDirect" : "contactBtn"}
-          onClick={() => onContact(x)}
-        >
-          <MessageCircle size={13} />
-          {x.contacts?.length ? "查看/复制" : "原页联系"}
-        </button>
-      ),
+      (x) =>
+        isActionableOffer(x) ? (
+          <button
+            type="button"
+            className="contactBtn hasDirect"
+            onClick={() => onContact(x)}
+          >
+            <MessageCircle size={13} />
+            {x.source_role === "order_page" ? "去下单/联系" : "查看/复制"}
+          </button>
+        ) : (
+          <a
+            className="contactBtn refLink"
+            href={x.source_url}
+            target="_blank"
+            rel="noreferrer"
+          >
+            查看原文 ↗
+          </a>
+        ),
     ],
     [
       "来源",
@@ -558,18 +595,21 @@ export default function Club({ active = true }) {
   }, [active]);
 
   const offers = data?.offers || [];
+  // Keep news/media reference quotes out of the main buyable list so clicking always leads to real contact/ordering.
+  const actionableOffers = useMemo(() => offers.filter(isActionableOffer), [offers]);
+  const referenceOffers = useMemo(() => offers.filter((x) => !isActionableOffer(x)), [offers]);
 
   const categoryCounts = useMemo(() => {
-    const map = { all: offers.length };
-    for (const item of offers) {
+    const map = { all: actionableOffers.length };
+    for (const item of actionableOffers) {
       map[item.category] = (map[item.category] || 0) + 1;
     }
     return map;
-  }, [offers]);
+  }, [actionableOffers]);
 
   const filtered = useMemo(
     () =>
-      filterClubOffers(offers, {
+      filterClubOffers(actionableOffers, {
         category,
         region,
         device,
@@ -577,7 +617,20 @@ export default function Club({ active = true }) {
         priceBand,
         keyword,
       }),
-    [offers, category, region, device, difficulty, priceBand, keyword],
+    [actionableOffers, category, region, device, difficulty, priceBand, keyword],
+  );
+
+  const filteredRefs = useMemo(
+    () =>
+      filterClubOffers(referenceOffers, {
+        category,
+        region,
+        device,
+        difficulty,
+        priceBand,
+        keyword,
+      }),
+    [referenceOffers, category, region, device, difficulty, priceBand, keyword],
   );
 
   const sorted = useMemo(
@@ -681,8 +734,8 @@ export default function Club({ active = true }) {
           {busy && !data
             ? "正在自动采集公开俱乐部与搜索报价…"
             : data
-              ? `已采集 ${data.club_count} 家俱乐部 · ${data.offer_count} 条报价 · ${okSources} 个有效来源${data.cached ? "（缓存）" : ""} · ${fmtShortDate(data.fetched_at)}`
-              : "自动抓取公开网页、媒体报道与动态中的俱乐部价目表"}
+              ? `可联系/下单 ${actionableOffers.length} 条 · 资讯参考 ${referenceOffers.length} 条 · ${okSources} 个有效来源${data.cached ? "（缓存）" : ""}`
+              : "自动抓取公开网页、官网商品页与动态中的俱乐部报价"}
         </p>
       </div>
 
@@ -915,7 +968,7 @@ export default function Club({ active = true }) {
           {filtered.length === 0 && (
             <div className="emptyBox">
               <p className="emptyHint">
-                当前筛选条件下没有报价，可以放宽价格区间或重置筛选。
+                当前筛选下暂无可直接联系/下单的报价，可放宽价格区间或查看下方资讯参考价。
               </p>
               {hasExtraFilter && (
                 <button type="button" className="refreshBtn" onClick={resetFilters}>
@@ -923,6 +976,33 @@ export default function Club({ active = true }) {
                 </button>
               )}
             </div>
+          )}
+
+          {filteredRefs.length > 0 && (
+            <details className="refSection">
+              <summary>
+                <span>
+                  仅资讯/报道参考价（无购买入口 · {filteredRefs.length} 条）
+                </span>
+                <ChevronDown size={16} />
+              </summary>
+              <p className="refIntro">
+                以下价格摘自媒体报道或无文字联系方式的公开动态，仅作行情参考，点击按钮将跳转至原始报道/动态页面，并非直接下单页。
+              </p>
+              <div className="grid">
+                {sortClubOffers(filteredRefs, sort).map((item) => (
+                  <ClubCard
+                    key={item.id}
+                    item={item}
+                    activePick={selected.includes(item.id)}
+                    pickIdx={selected.indexOf(item.id)}
+                    disableAdd={selected.length >= 3}
+                    onToggle={() => togglePick(item.id)}
+                    onContact={() => setContactItem(item)}
+                  />
+                ))}
+              </div>
+            </details>
           )}
         </>
       )}

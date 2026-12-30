@@ -31,6 +31,14 @@ export function matchPriceBand(price, bandKey) {
   return true;
 }
 
+export function isActionableOffer(item) {
+  return (
+    item?.source_role === "order_page" ||
+    item?.source_role === "direct_contact" ||
+    (Array.isArray(item?.contacts) && item.contacts.length > 0)
+  );
+}
+
 export function filterClubOffers(offers, filters = {}) {
   const {
     category = "escort",
@@ -39,9 +47,11 @@ export function filterClubOffers(offers, filters = {}) {
     difficulty = "all",
     priceBand = "all",
     keyword = "",
+    onlyActionable = false,
   } = filters;
   const q = String(keyword || "").trim().toLowerCase();
   return (offers || []).filter((item) => {
+    if (onlyActionable && !isActionableOffer(item)) return false;
     if (category !== "all" && item.category !== category) return false;
     if (region !== "all" && item.region !== region) return false;
     if (device !== "all" && item.device !== device && item.device !== "端游/手游") {

@@ -3,11 +3,20 @@
 
 const DIRECT_SOURCES = [
   {
+    id: 'tangzhoudj',
+    club: '棠舟电竞',
+    label: '棠舟电竞官网商品页',
+    url: 'https://www.tangzhoudj.com/ywnr/list?yxlxid=12',
+    source_role: 'order_page',
+    custom_fetch: fetchTangzhoudjSource,
+  },
+  {
     id: 'dfpeiwan',
     club: '卓趣互娱',
     label: '卓趣互娱官网价目表',
     url: 'https://dfpeiwan.com/pricing/',
     contact_url: 'https://dfpeiwan.com/contact/',
+    source_role: 'order_page',
     parser: parseDfpeiwan,
   },
   {
@@ -15,6 +24,7 @@ const DIRECT_SOURCES = [
     club: '十元战神电竞',
     label: '17173 公开报道',
     url: 'https://news.17173.com/c/tg/content/12112026/173642165.shtml?_platform=PC',
+    source_role: 'article_ref',
     parser: parseShiyuan17173,
   },
   {
@@ -22,6 +32,7 @@ const DIRECT_SOURCES = [
     club: '欣望club',
     label: '新浪公开动态',
     url: 'https://www.sina.cn/news/detail/5365486218903652.html',
+    source_role: 'article_ref',
     parser: parseSinaClubPost,
   },
   {
@@ -29,6 +40,7 @@ const DIRECT_SOURCES = [
     club: 'FSG凡思谷俱乐部',
     label: '新浪公开动态',
     url: 'https://www.sina.cn/news/detail/5302157014205169.html',
+    source_role: 'direct_contact',
     parser: parseSinaClubPost,
   },
 ];
@@ -123,15 +135,33 @@ export function extractPublicContacts(html, sourceUrl = '') {
     }
   }
 
+  // Official public customer-service phone / email (e.g. "联系电话：19078801967", "客服邮箱：xxx@qq.com")
+  for (const m of text.matchAll(/(?:联系电话|客服电话|服务电话)\s*[:：]?\s*(1[3-9]\d{9}|400[-\d]{7,10})/g)) {
+    add('phone', '客服电话', m[1], `tel:${m[1]}`);
+  }
+  for (const m of text.matchAll(/(?:客服邮箱|联系邮箱)\s*[:：]?\s*([A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,})/g)) {
+    add('email', '客服邮箱', m[1], `mailto:${m[1]}`);
+  }
+
   return contacts;
 }
 
 function attachContacts(offers, contacts) {
   if (!contacts?.length) return offers;
-  return offers.map((o) => ({
-    ...o,
-    contacts: o.contacts?.length ? o.contacts : contacts,
-  }));
+  return offers.map((o) => {
+    const merged = o.contacts?.length ? o.contacts : contacts;
+    return {
+      ...o,
+      contacts: merged,
+      source_role: deriveSourceRole(o.source_kind, merged, o.source_role),
+    };
+  });
+}
+
+function deriveSourceRole(sourceKind, contacts, explicitRole) {
+  if (explicitRole === 'order_page') return 'order_page';
+  if (Array.isArray(contacts) && contacts.length > 0) return 'direct_contact';
+  return 'article_ref';
 }
 
 function parseMoney(raw) {
@@ -188,8 +218,11 @@ function makeOffer(fields) {
     limit: fields.limit ? String(fields.limit).slice(0, 40) : null,
     rules_summary: fields.rules_summary ? redactContacts(fields.rules_summary).slice(0, 120) : null,
     source_url: String(fields.source_url),
+    order_url: fields.order_url ? String(fields.order_url) : null,
     source_label: String(fields.source_label || '').slice(0, 36),
     source_kind: fields.source_kind || 'direct_page',
+    source_role: deriveSourceRole(fields.source_kind, fields.contacts, fields.source_role),
+    order_count: Number.isFinite(fields.order_count) && fields.order_count > 0 ? Math.round(fields.order_count) : null,
     contacts: Array.isArray(fields.contacts) ? fields.contacts : [],
     published_at: fields.published_at || null,
     fetched_at: fields.fetched_at || new Date().toISOString(),
@@ -580,7 +613,210 @@ async function fetchContactPage(contactUrl) {
   }
 }
 
+export function parseTangzhoudjDetail(html, detailUrl, listTitle, source, fetchedAt) {
+  const raw = String(html || '');
+  const text = stripTags(raw);
+  const priceMatch = text.match(/[¥￥]\s*([0-9]+(?:\.[0-9]+)?)\s*\/\s*(小时|次|单|局)/);
+  if (!priceMatch) return null;
+  const price = Number(priceMatch[1]);
+  const unitRaw = priceMatch[2];
+  const billingUnit = unitRaw === '小时' ? 'hour' : 'order';
+  const title = decodeEntities(
+    raw.match(/<h[1-3][^>]*>([^<]+)<\/h[1-3]>/i)?.[1] || listTitle || '',
+  )
+    .replace(/\s+/g, ' ')
+    .trim();
+  const displayTitle = listTitle || title || '三角洲服务';
+  const orderMatch = text.match(/已点单\s*[:：]?\s*(\d+)/);
+  const orderCount = orderMatch ? Number(orderMatch[1]) : null;
+  const guaranteeMatch = text.match(/保底\s*(\d+(?:\.\d+)?\s*[wW万亿]\+?)/);
+  const guaranteeLabel = guaranteeMatch
+    ? guaranteeMatch[1].replace(/\s+/g, '').replace(/w/gi, 'W').replace(/万/g, 'W')
+    : null;
+  const difficulty = /绝密/.test(displayTitle)
+    ? '绝密'
+    : /机密/.test(displayTitle)
+      ? '机密'
+      : '未注明';
+  const map = /航天/.test(displayTitle + text.slice(0, 2000))
+    ? '航天'
+    : /巴克什/.test(displayTitle)
+      ? '巴克什'
+      : /监狱/.test(displayTitle)
+        ? '监狱'
+        : null;
+  const category =
+    billingUnit === 'hour'
+      ? 'companion'
+      : /体验/.test(displayTitle)
+        ? 'experience'
+        : /跑刀/.test(displayTitle)
+          ? 'runner'
+          : 'escort';
+  const teamSize = /【单陪】/.test(displayTitle)
+    ? '单陪'
+    : /【双陪】/.test(displayTitle)
+      ? '双陪'
+      : /双护/.test(displayTitle)
+        ? '双护'
+        : null;
+  const idMatch = detailUrl.match(/id=(\d+)/);
+  const contacts = [
+    {
+      type: 'page',
+      label: '官网扫码下单页',
+      value: '支持页面直接扫码下单',
+      url: detailUrl,
+      source_url: detailUrl,
+    },
+    ...extractPublicContacts(raw, detailUrl),
+  ];
+  return makeOffer({
+    id: `${source.id}-${idMatch ? idMatch[1] : displayTitle}`,
+    club: source.club,
+    title: displayTitle,
+    category,
+    region: '国服',
+    device: '未注明',
+    difficulty,
+    map,
+    price,
+    billing_unit: billingUnit,
+    guarantee_label: guaranteeLabel,
+    team_size: teamSize,
+    order_count: orderCount,
+    rules_summary: '官网商品页含扫码下单及售后条款 · 绝不藏红 · 支持追诉',
+    source_url: detailUrl,
+    order_url: detailUrl,
+    source_label: source.label,
+    source_kind: 'direct_page',
+    source_role: 'order_page',
+    contacts,
+    published_at: null,
+    fetched_at: fetchedAt,
+  });
+}
+
+async function fetchTangzhoudjSource(source) {
+  const started = Date.now();
+  const fetchedAt = new Date().toISOString();
+  try {
+    const res = await fetch(source.url, {
+      redirect: 'follow',
+      signal: AbortSignal.timeout(8000),
+      headers: FETCH_HEADERS,
+    });
+    if (res.status !== 200) {
+      return {
+        offers: [],
+        source: {
+          id: source.id,
+          club: source.club,
+          label: source.label,
+          url: source.url,
+          kind: 'direct_page',
+          source_role: 'order_page',
+          ok: false,
+          http_status: res.status,
+          count: 0,
+          reason: `HTTP ${res.status}`,
+          duration_ms: Date.now() - started,
+          fetched_at: fetchedAt,
+        },
+      };
+    }
+    const listHtml = (await res.text()).slice(0, 600000);
+    if (BLOCK_PATTERN.test(listHtml.slice(0, 8000))) {
+      return {
+        offers: [],
+        source: {
+          id: source.id,
+          club: source.club,
+          label: source.label,
+          url: source.url,
+          kind: 'direct_page',
+          source_role: 'order_page',
+          ok: false,
+          count: 0,
+          reason: '需要验证或登录',
+          duration_ms: Date.now() - started,
+          fetched_at: fetchedAt,
+        },
+      };
+    }
+    const seen = new Set();
+    const candidates = [];
+    for (const m of listHtml.matchAll(/<a\s+href="(\/ywnr\/detail\?id=\d+)"\s+title="([^"]+)"/g)) {
+      const path = m[1];
+      const title = decodeEntities(m[2]).trim();
+      if (seen.has(path)) continue;
+      if (/大富翁|填填乐|俄罗斯|块块归位|服务器/.test(title)) continue;
+      seen.add(path);
+      candidates.push({ url: `https://www.tangzhoudj.com${path}`, title });
+    }
+    // Prioritize escort/experience packages + key companion tiers (cap at 10 detail fetches for speed).
+    const escort = candidates.filter((c) => /热门单|监狱|体验单|小非心/.test(c.title)).slice(0, 5);
+    const companion = candidates.filter((c) => /【单陪】/.test(c.title)).slice(0, 5);
+    const chosen = [...escort, ...companion].slice(0, 10);
+    const details = await Promise.all(
+      chosen.map(async (item) => {
+        try {
+          const dr = await fetch(item.url, {
+            redirect: 'follow',
+            signal: AbortSignal.timeout(7000),
+            headers: FETCH_HEADERS,
+          });
+          if (dr.status !== 200) return null;
+          const dh = (await dr.text()).slice(0, 300000);
+          return parseTangzhoudjDetail(dh, item.url, item.title, source, fetchedAt);
+        } catch {
+          return null;
+        }
+      }),
+    );
+    const offers = details.filter(Boolean);
+    return {
+      offers,
+      source: {
+        id: source.id,
+        club: source.club,
+        label: source.label,
+        url: source.url,
+        kind: 'direct_page',
+        source_role: 'order_page',
+        ok: offers.length > 0,
+        http_status: res.status,
+        count: offers.length,
+        has_contact: offers.some((o) => o.contacts?.length > 0),
+        reason: offers.length ? null : '未解析出有效商品页报价',
+        duration_ms: Date.now() - started,
+        fetched_at: fetchedAt,
+      },
+    };
+  } catch (err) {
+    return {
+      offers: [],
+      source: {
+        id: source.id,
+        club: source.club,
+        label: source.label,
+        url: source.url,
+        kind: 'direct_page',
+        source_role: 'order_page',
+        ok: false,
+        count: 0,
+        reason: err?.name === 'TimeoutError' ? '抓取超时' : '网络请求失败',
+        duration_ms: Date.now() - started,
+        fetched_at: fetchedAt,
+      },
+    };
+  }
+}
+
 async function fetchDirectSource(source) {
+  if (typeof source.custom_fetch === 'function') {
+    return source.custom_fetch(source);
+  }
   const started = Date.now();
   const fetchedAt = new Date().toISOString();
   try {
@@ -630,7 +866,11 @@ async function fetchDirectSource(source) {
     const pageContacts = source.contact_url
       ? await fetchContactPage(source.contact_url)
       : [];
-    const offers = attachContacts(parsedOffers, pageContacts);
+    const offers = attachContacts(parsedOffers, pageContacts).map((o) => ({
+      ...o,
+      order_url: source.source_role === 'order_page' ? source.contact_url || source.url : o.order_url,
+      source_role: deriveSourceRole(o.source_kind, o.contacts, source.source_role),
+    }));
     return {
       offers,
       source: {
@@ -639,6 +879,7 @@ async function fetchDirectSource(source) {
         label: source.label,
         url: source.url,
         kind: 'direct_page',
+        source_role: offers[0]?.source_role || source.source_role || 'article_ref',
         ok: offers.length > 0,
         http_status: res.status,
         count: offers.length,
@@ -848,7 +1089,7 @@ function dedupeOffers(list) {
 export async function collectDeltaClubs(env, options = {}) {
   const wantDiscover = options.discover !== false;
   const forceRefresh = options.refresh === true;
-  const cacheUrl = `https://gamepilot-cache.internal/api/clubs?discover=${wantDiscover ? '1' : '0'}`;
+  const cacheUrl = `https://gamepilot-cache.internal/api/clubs?v=3&discover=${wantDiscover ? '1' : '0'}`;
   const cache = typeof caches !== 'undefined' && caches?.default ? caches.default : null;
 
   if (cache && !forceRefresh) {
