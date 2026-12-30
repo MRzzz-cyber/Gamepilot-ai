@@ -16,6 +16,7 @@ import {
   Zap,
 } from "lucide-react";
 import { CatHeroMascot, CatLogo } from "./CatMascot";
+import Landing from "./Landing";
 import Club from "./Club";
 import { quote } from "./pricing";
 import "./player.css";
@@ -442,9 +443,14 @@ function Market({ autoTrigger = null }) {
     </>
   );
 }
+function initialView() {
+  if (location.hash === "#club") return "club";
+  if (location.hash === "#market") return "market";
+  return "home";
+}
 function Player() {
-  // Default to the live club board so players immediately see real prices & can click right away!
-  const [club, setClub] = useState(location.hash !== "#market");
+  const [view, setView] = useState(initialView);
+  const club = view === "club";
   const [preset, setPreset] = useState(null);
   const [marketTrigger, setMarketTrigger] = useState(null);
   const [stats, setStats] = useState(null);
@@ -452,153 +458,162 @@ function Player() {
 
   const handleStats = useCallback((next) => setStats(next), []);
 
+  useEffect(() => {
+    const onHash = () => setView(initialView());
+    window.addEventListener("hashchange", onHash);
+    return () => window.removeEventListener("hashchange", onHash);
+  }, []);
+
+  function goHome() {
+    setView("home");
+    history.replaceState(null, "", "#home");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
   function jumpClub(category, sort = "price_asc") {
-    setClub(true);
+    setView("club");
     history.replaceState(null, "", "#club");
-    setPreset({ category, sort, seq: Date.now() });
+    if (category) setPreset({ category, sort, seq: Date.now() });
     requestAnimationFrame(() =>
-      panelRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }),
+      window.scrollTo({ top: 0, behavior: "smooth" }),
     );
   }
 
   function jumpMarket(budget = 1000) {
-    setClub(false);
+    setView("market");
     history.replaceState(null, "", "#market");
-    setMarketTrigger({ budget, seq: Date.now() });
+    if (budget) setMarketTrigger({ budget, seq: Date.now() });
     requestAnimationFrame(() =>
-      panelRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }),
+      window.scrollTo({ top: 0, behavior: "smooth" }),
     );
   }
 
   return (
     <main>
       <header>
-        <span className="brandLogo">
+        <button type="button" className="brandLogo brandBtn" onClick={goHome}>
           <CatLogo size={36} />
           <span className="brandWordmark">
             比价猫
-            <small className="brandTag">三角洲</small>
+            <small className="brandTag">
+              {view === "home" ? "BETA" : "三角洲"}
+            </small>
           </span>
-        </span>
-        <a href="?dev" className="switchPill">
-          其他游戏 <ArrowUpRight size={14} />
-        </a>
+        </button>
+        <div className="headLinks">
+          {view !== "home" && (
+            <button type="button" className="switchPill" onClick={goHome}>
+              首页
+            </button>
+          )}
+          <a href="?dev" className="switchPill">
+            其他游戏 <ArrowUpRight size={14} />
+          </a>
+        </div>
       </header>
 
-      <section className="bentoHero animeHero" aria-label="快速开始比价">
-        <div className="animeLead">
-          <div className="animeCopy">
-            <span className="livePulse">
-              <span className="pulseDot" />
-              {stats
-                ? `在库 ${stats.clubCount} 家 · 可直连 ${stats.actionableCount} 条报价`
-                : "喵~ 正在同步全网报价"}
-            </span>
-            <h1>
-              别当冤大头，
-              <br />
-              <span className="hlText">先跟本喵比一比！</span>
-            </h1>
-            <p className="heroDesc">
-              护航保底折算千万单价、体验单试水、陪玩时价与账号挂牌价——点一下直接 PK。
-            </p>
-          </div>
-          <div className="mascotWrap">
-            <CatHeroMascot />
-          </div>
-        </div>
+      {view === "home" && (
+        <Landing
+          stats={stats}
+          onEnterDelta={() => jumpClub("escort", "price_asc")}
+          onEnterMarket={() => jumpMarket(1000)}
+        />
+      )}
 
-        <div className="bentoGrid">
-          <button
-            type="button"
-            className="bentoCard bentoPrimary"
-            onClick={() => jumpClub("escort", "cost")}
-          >
-            <span className="bentoIcon">
-              <ShieldCheck size={19} />
-            </span>
-            <strong>护航保底谁最省</strong>
-            <span>
-              {stats?.minEscort != null
-                ? `直连 ${money(stats.minEscort)} 起 · 按千万成本排`
-                : "折合每千万保底成本排行"}
-            </span>
-            <ArrowUpRight size={16} className="bentoArrow" />
-          </button>
-
-          <button
-            type="button"
-            className="bentoCard bentoMint"
-            onClick={() => jumpClub("experience", "price_asc")}
-          >
-            <span className="bentoIcon">
-              <Zap size={18} />
-            </span>
-            <strong>体验单试水</strong>
-            <span>
-              {stats?.minExp != null
-                ? `${money(stats.minExp)} 起先打一单`
-                : "低门槛尝鲜比价"}
-            </span>
-          </button>
-
-          <button
-            type="button"
-            className="bentoCard bentoSky"
-            onClick={() => jumpClub("companion", "price_asc")}
-          >
-            <span className="bentoIcon">
-              <Headphones size={18} />
-            </span>
-            <strong>时长陪玩</strong>
-            <span>
-              {stats?.minComp != null
-                ? `${money(stats.minComp)}/h 起横比`
-                : "按小时价格直比"}
-            </span>
-          </button>
-
-          <button
-            type="button"
-            className="bentoCard bentoWide"
-            onClick={() => jumpMarket(1000)}
-          >
-            <span className="bentoIcon">
-              <Sparkles size={18} />
-            </span>
-            <div>
-              <strong>1000 元能买啥账号？</strong>
-              <span>一键拉取公开挂牌价 · 支持核价与随机 PK</span>
-            </div>
-            <ArrowUpRight size={16} className="bentoArrow" />
-          </button>
-        </div>
-      </section>
-
-      <div className="panel" ref={panelRef}>
-        <nav>
-          {[
-            ["账号行情", false, UserRound],
-            ["陪玩比价", true, Headphones],
-          ].map(([label, isClubTab, Icon]) => (
+      <div hidden={view === "home"}>
+        <section className="bentoHero animeHero compactHero" aria-label="快速切换比价">
+          <div className="bentoGrid">
             <button
-              key={label}
-              aria-pressed={club === isClubTab}
-              onClick={() => {
-                setClub(isClubTab);
-                history.replaceState(null, "", isClubTab ? "#club" : "#market");
-              }}
+              type="button"
+              className="bentoCard bentoPrimary"
+              onClick={() => jumpClub("escort", "cost")}
             >
-              <Icon size={18} />
-              {label}
+              <span className="bentoIcon">
+                <ShieldCheck size={19} />
+              </span>
+              <strong>护航保底谁最省</strong>
+              <span>
+                {stats?.minEscort != null
+                  ? `直连 ${money(stats.minEscort)} 起 · 按千万成本排`
+                  : "折合每千万保底成本排行"}
+              </span>
+              <ArrowUpRight size={16} className="bentoArrow" />
             </button>
-          ))}
-        </nav>
-        <div hidden={club}>
-          <Market autoTrigger={marketTrigger} />
-        </div>
-        <div hidden={!club}>
-          <Club active={club} preset={preset} onStats={handleStats} />
+
+            <button
+              type="button"
+              className="bentoCard bentoMint"
+              onClick={() => jumpClub("experience", "price_asc")}
+            >
+              <span className="bentoIcon">
+                <Zap size={18} />
+              </span>
+              <strong>体验单试水</strong>
+              <span>
+                {stats?.minExp != null
+                  ? `${money(stats.minExp)} 起先打一单`
+                  : "低门槛尝鲜比价"}
+              </span>
+            </button>
+
+            <button
+              type="button"
+              className="bentoCard bentoSky"
+              onClick={() => jumpClub("companion", "price_asc")}
+            >
+              <span className="bentoIcon">
+                <Headphones size={18} />
+              </span>
+              <strong>时长陪玩</strong>
+              <span>
+                {stats?.minComp != null
+                  ? `${money(stats.minComp)}/h 起横比`
+                  : "按小时价格直比"}
+              </span>
+            </button>
+
+            <button
+              type="button"
+              className="bentoCard bentoWide"
+              onClick={() => jumpMarket(1000)}
+            >
+              <span className="bentoIcon">
+                <Sparkles size={18} />
+              </span>
+              <div>
+                <strong>1000 元能买啥账号？</strong>
+                <span>一键拉取公开挂牌价 · 支持核价与随机 PK</span>
+              </div>
+              <ArrowUpRight size={16} className="bentoArrow" />
+            </button>
+          </div>
+        </section>
+
+        <div className="panel" ref={panelRef}>
+          <nav>
+            {[
+              ["账号行情", "market", UserRound],
+              ["陪玩比价", "club", Headphones],
+            ].map(([label, target, Icon]) => (
+              <button
+                key={label}
+                aria-pressed={view === target}
+                onClick={() => {
+                  setView(target);
+                  history.replaceState(null, "", `#${target}`);
+                }}
+              >
+                <Icon size={18} />
+                {label}
+              </button>
+            ))}
+          </nav>
+          <div hidden={view !== "market"}>
+            <Market autoTrigger={marketTrigger} />
+          </div>
+          <div hidden={view !== "club"}>
+            <Club active={club} preset={preset} onStats={handleStats} />
+          </div>
         </div>
       </div>
     </main>

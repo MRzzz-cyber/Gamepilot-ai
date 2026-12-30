@@ -2215,3 +2215,343 @@ fieldset select {
     height: 46px;
   }
 }
+
+/* =========================================================================
+   Landing Page (/) — 二次元「比价猫」品牌介绍首页
+   ========================================================================= */
+.brandBtn {
+  background: none;
+  border: none;
+  padding: 0;
+  min-height: auto;
+  cursor: pointer;
+}
+.headLinks {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+}
+.compactHero {
+  padding: 14px;
+  margin-bottom: 14px;
+}
+.lpWrap {
+  max-width: 860px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 26px;
+}
+.lpHero {
+  background: var(--card);
+  border: 3px solid var(--ink);
+  border-radius: 22px;
+  padding: clamp(20px, 3.2vw, 30px);
+  box-shadow: 5px 5px 0 #1b1d24;
+}
+.lpHeroMain {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 210px;
+  align-items: center;
+  gap: 18px;
+}
+.lpCopy {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+}
+.lpCopy h1 {
+  margin: 0;
+  font-size: clamp(26px, 4.4vw, 40px);
+  font-weight: 900;
+  font-style: normal;
+  line-height: 1.22;
+  letter-spacing: -0.8px;
+  color: var(--ink);
+}
+.lpCtas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 4px;
+}
+.lpPrimaryBtn {
+  width: auto;
+  min-height: 46px;
+  padding: 0 20px;
+  font-size: 15px;
+}
+.lpGhostBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: 46px;
+  padding: 0 14px;
+  border-radius: 12px;
+  border: 2px solid var(--ink);
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 800;
+  box-shadow: var(--shadow-sm);
+  text-decoration: none;
+}
+.lpGhostBtn:hover {
+  background: var(--sun-soft);
+  text-decoration: none;
+  filter: none;
+}
+.lpSection {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.lpSecHead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.lpSecHead h2 {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: 20px;
+  font-weight: 900;
+  color: var(--ink);
+}
+.lpSecHead > span {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ink-soft);
+}
+.lpSteps {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+.lpStep {
+  border: 2.5px solid var(--ink);
+  border-radius: 16px;
+  padding: 16px;
+  box-shadow: var(--shadow);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.lpStep h3 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 900;
+  color: var(--ink);
+}
+.lpStep p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--ink-soft);
+  font-weight: 500;
+}
+.lpStepTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.lpStepNum {
+  font-size: 20px;
+  font-weight: 900;
+  color: var(--ink);
+  opacity: 0.7;
+}
+.lpStepIcon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  border: 2px solid var(--ink);
+  background: var(--card);
+  color: var(--ink);
+  box-shadow: var(--shadow-sm);
+}
+.tone-sun {
+  background: var(--sun-soft);
+}
+.tone-mint {
+  background: var(--mint-soft);
+}
+.tone-coral {
+  background: var(--coral-soft);
+}
+.tone-sky {
+  background: var(--sky-soft);
+}
+.lpGames {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+.lpGameCard {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: space-between;
+  text-align: left;
+  gap: 8px;
+  padding: 14px;
+  border: 2.5px solid var(--ink);
+  border-radius: 16px;
+  box-shadow: var(--shadow);
+  color: var(--ink);
+  text-decoration: none;
+  min-height: 128px;
+}
+.lpGameCard:hover {
+  transform: translate(-1px, -1px);
+  box-shadow: 4px 4px 0 #1b1d24;
+  text-decoration: none;
+  filter: none;
+}
+.lpGameCard.isHot {
+  border-width: 3px;
+}
+.lpGameTop {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.lpGameTop strong {
+  font-size: 16px;
+  font-weight: 900;
+  color: var(--ink);
+}
+.lpGameTag {
+  font-size: 11px;
+  font-weight: 800;
+  padding: 2px 7px;
+  border-radius: 999px;
+  border: 1.5px solid var(--ink);
+  background: var(--card);
+  color: var(--ink);
+  white-space: nowrap;
+}
+.lpGameTag.hot {
+  background: var(--coral);
+  color: #ffffff;
+}
+.lpGameCard p {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--ink-soft);
+  font-weight: 500;
+}
+.lpGameGo {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 12.5px;
+  font-weight: 800;
+  color: var(--ink);
+}
+.lpRefusals {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.lpRefusalItem {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: var(--card);
+  border: 2px solid var(--ink);
+  border-radius: 12px;
+  padding: 11px 13px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ink);
+  box-shadow: var(--shadow-sm);
+}
+.lpRefusalDot {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 999px;
+  background: var(--coral);
+  color: #ffffff;
+  border: 1.5px solid var(--ink);
+  font-weight: 900;
+  flex: none;
+}
+.lpBottomCta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 14px;
+  background: var(--sun-soft);
+  border: 3px solid var(--ink);
+  border-radius: 18px;
+  padding: 18px 22px;
+  box-shadow: 4px 4px 0 #1b1d24;
+}
+.lpBottomCta h3 {
+  margin: 0 0 4px;
+  font-size: 19px;
+  font-weight: 900;
+  color: var(--ink);
+}
+.lpBottomCta p {
+  margin: 0;
+  font-size: 13px;
+  color: var(--ink-soft);
+  font-weight: 600;
+}
+@media (max-width: 720px) {
+  .lpHeroMain {
+    grid-template-columns: 1fr;
+  }
+  .lpHeroMain .mascotWrap {
+    order: -1;
+  }
+  .lpHeroMain .heroMascot {
+    max-width: 148px;
+  }
+  .lpSteps {
+    grid-template-columns: 1fr;
+  }
+  .lpGames {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 9px;
+  }
+  .lpRefusals {
+    grid-template-columns: 1fr;
+  }
+  .lpCtas {
+    width: 100%;
+  }
+  .lpPrimaryBtn {
+    width: 100%;
+  }
+}
+@media (max-width: 480px) {
+  .lpGames {
+    grid-template-columns: 1fr;
+  }
+  .lpGameCard {
+    min-height: 0;
+  }
+  .lpBottomCta .lpPrimaryBtn {
+    width: 100%;
+  }
+}

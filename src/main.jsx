@@ -110,6 +110,16 @@ function App(){
  const [listingPage,setListingPage]=useState(null),[loadingMore,setLoadingMore]=useState(false),[visibleCount,setVisibleCount]=useState(60);
  const [health,setHealth]=useState(null),[analysisBusy,setAnalysisBusy]=useState(false),[unpricedLeads,setUnpricedLeads]=useState([]),[excludedLeads,setExcludedLeads]=useState([]),[leadAudit,setLeadAudit]=useState(null),[harness,setHarness]=useState(null),[searchDiagnostics,setSearchDiagnostics]=useState(null),[chatInput,setChatInput]=useState(''),[chatHistory,setChatHistory]=useState([]),[requirementsState,setRequirementsState]=useState({}),[chatBusy,setChatBusy]=useState(false),[chatError,setChatError]=useState(''),[suggestedReplies,setSuggestedReplies]=useState([]),[query,setQuery]=useState(''),[game,setGame]=useState('王者荣耀'),[page,setPage]=useState('home'),[server,setServer]=useState('all'),[budget,setBudget]=useState(1000),[realname,setRealname]=useState('all'),[models,setModels]=useState([]),[model,setModel]=useState('openai/gpt-4o-mini'),[modelsReady,setModelsReady]=useState(false),[items,setItems]=useState([]),[trace,setTrace]=useState([]),[status,setStatus]=useState(''),[summary,setSummary]=useState(''),[busy,setBusy]=useState(false),[error,setError]=useState(''),[chosen,setChosen]=useState([]),[analysis,setAnalysis]=useState(''),[usage,setUsage]=useState(null),[usedModel,setUsedModel]=useState(''),[agent,setAgent]=useState(null),[coverage,setCoverage]=useState(null);
  useEffect(()=>{fetch('/api/health',{cache:'no-store'}).then(r=>r.json()).then(setHealth).catch(()=>setHealth({ok:false,search_configured:false}))},[]);
+ const initialQueryRef=useRef(false);
+ useEffect(()=>{
+  if(initialQueryRef.current)return;
+  const q=new URLSearchParams(window.location.search).get('q');
+  if(q&&q.trim()){
+   initialQueryRef.current=true;
+   setQuery(q.trim());
+   sendChat(q.trim());
+  }
+ },[]);
  const priced=useMemo(()=>items.filter(x=>x.price!=null),[items]);
  const platforms=coverage?.platforms??[];
  const selected=items.filter(x=>chosen.includes(x.id));
