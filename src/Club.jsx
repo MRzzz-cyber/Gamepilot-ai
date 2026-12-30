@@ -1044,7 +1044,7 @@ export default function Club({ active = true, preset = null, onStats = null }) {
     <section className="clubBoard">
       <div className="clubHead">
         <div className="clubTitleRow">
-          <h2>全网俱乐部报价</h2>
+          <h2>俱乐部报价</h2>
           <div className="headBtns">
             <button
               type="button"

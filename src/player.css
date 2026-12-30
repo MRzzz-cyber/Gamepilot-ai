@@ -1217,6 +1217,10 @@ output {
   color: #101617;
   flex: none;
 }
+.logoBadge svg,
+header .logoBadge svg:first-child {
+  color: #101617;
+}
 .bentoHero {
   margin: 4px auto 14px;
   max-width: 780px;
