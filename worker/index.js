@@ -1283,8 +1283,8 @@ export default {async fetch(request,env){const url=new URL(request.url);if(url.p
  const candidates=(Array.isArray(body.candidates)?body.candidates:[]).slice(0,15).filter(x=>{
   try{const u=new URL(String(x.url||''));return u.protocol==='https:'&&HOSTS.has(u.hostname)&&x.game===game.name&&Number(x.price)>0}catch{return false}
  }).map(x=>({id:String(x.id||'').slice(0,100),game:game.name,title:String(x.title||'').slice(0,250),platform:String(x.platform||'').slice(0,80),price:Number(x.price),server:x.server||null,skins:x.skins??null,realname:x.realname??null,match_score:Number(x.match_score)||0}));
- const chosen=String(body.model||'').slice(0,120);
- const result=await agentReview(query,candidates,{game:game.name,max_price:Number(body.max_price)||null},env,chosen||undefined);
+ // Keep model selection server-side so players never need to pick models or accidentally trigger expensive ones.
+ const result=await agentReview(query,candidates,{game:game.name,max_price:Number(body.max_price)||null},env,undefined);
  const msg=result.status==='completed'?result.summary:result.status==='skipped'?'没有可分析的商品或未配置 OpenRouter API。':'模型分析暂不可用：'+(result.reason||'unknown');
  return json({answer:msg,model:result.model||null,usage:result.usage||null,notes:result.notes||[],status:result.status,analyzed_count:candidates.length});
 }
