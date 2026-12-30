@@ -12,6 +12,7 @@ import {
   Plus,
   RefreshCw,
   ShieldAlert,
+  Shuffle,
   X,
 } from "lucide-react";
 import { hourly } from "./pricing";
@@ -828,7 +829,7 @@ function ManualCalculator() {
   );
 }
 
-export default function Club({ active = true }) {
+export default function Club({ active = true, preset = null, onStats = null }) {
   const [data, setData] = useState(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -872,16 +873,39 @@ export default function Club({ active = true }) {
   }
 
   useEffect(() => {
-    if (active && !loadedRef.current) {
+    if (!loadedRef.current) {
       loadedRef.current = true;
       loadClubs(false);
     }
   }, [active]);
 
+  useEffect(() => {
+    if (!preset?.category) return;
+    setCategory(preset.category);
+    setSort(preset.sort || "price_asc");
+    setPriceBand("all");
+    setLimitCount(12);
+    setCompareOpen(false);
+  }, [preset?.seq]);
+
   const offers = data?.offers || [];
   // Keep news/media reference quotes out of the main buyable list so clicking always leads to real contact/ordering.
   const actionableOffers = useMemo(() => offers.filter(isActionableOffer), [offers]);
   const referenceOffers = useMemo(() => offers.filter((x) => !isActionableOffer(x)), [offers]);
+
+  useEffect(() => {
+    if (!data || typeof onStats !== "function") return;
+    const escorts = actionableOffers.filter((x) => x.category === "escort");
+    const exps = actionableOffers.filter((x) => x.category === "experience");
+    const comps = actionableOffers.filter((x) => x.category === "companion");
+    onStats({
+      clubCount: data.club_count || 0,
+      actionableCount: actionableOffers.length,
+      minEscort: escorts.length ? Math.min(...escorts.map((x) => x.price)) : null,
+      minExp: exps.length ? Math.min(...exps.map((x) => x.price)) : null,
+      minComp: comps.length ? Math.min(...comps.map((x) => x.price)) : null,
+    });
+  }, [data, actionableOffers, onStats]);
 
   const categoryCounts = useMemo(() => {
     const map = { all: actionableOffers.length };
@@ -970,6 +994,23 @@ export default function Club({ active = true }) {
           ? [...prev, id]
           : prev,
     );
+  }
+
+  function quickRandomPk() {
+    const pool = category === "all" ? actionableOffers : sorted;
+    if (pool.length < 2) return;
+    const picked = [];
+    const indices = new Set();
+    while (picked.length < 2 && indices.size < pool.length) {
+      const idx = Math.floor(Math.random() * pool.length);
+      if (indices.has(idx)) continue;
+      indices.add(idx);
+      picked.push(pool[idx].id);
+    }
+    if (picked.length === 2) {
+      setSelected(picked);
+      switchCompare(true);
+    }
   }
 
   function switchCompare(open) {
@@ -1188,11 +1229,18 @@ export default function Club({ active = true }) {
                       : ""
                   }`}
             </span>
-            {hasExtraFilter && (
-              <button type="button" className="resetLink" onClick={resetFilters}>
-                重置筛选
-              </button>
-            )}
+            <div className="resultBarActions">
+              {sorted.length >= 2 && (
+                <button type="button" className="pkBtn" onClick={quickRandomPk}>
+                  <Shuffle size={13} /> 随机 PK
+                </button>
+              )}
+              {hasExtraFilter && (
+                <button type="button" className="resetLink" onClick={resetFilters}>
+                  重置筛选
+                </button>
+              )}
+            </div>
           </div>
 
           {category === "all" ? (

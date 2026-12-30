@@ -1,16 +1,20 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import {
+  ArrowLeft,
   ArrowUpRight,
+  Cat,
   Check,
-  ChevronsUp,
+  ChevronDown,
   Headphones,
   Layers,
   Search,
   ShieldAlert,
+  ShieldCheck,
+  Shuffle,
+  Sparkles,
   UserRound,
-  ArrowLeft,
-  ChevronDown,
+  Zap,
 } from "lucide-react";
 import Club from "./Club";
 import { quote } from "./pricing";
@@ -105,7 +109,7 @@ function Comparison({ items, close }) {
     </section>
   );
 }
-function Market() {
+function Market({ autoTrigger = null }) {
   const [budget, setBudget] = useState("1000");
   const [limit, setLimit] = useState(null);
   const [items, setItems] = useState([]),
@@ -144,9 +148,10 @@ function Market() {
     const direction = order === "low" ? 1 : -1;
     results.sort((a, b) => direction * (listed.get(a.id) - listed.get(b.id)));
   }
-  async function search(more = false) {
-    const max = more ? limit : Number(budget);
+  async function search(more = false, overrideBudget = null) {
+    const max = more ? limit : Number(overrideBudget ?? budget);
     if (busy || !max) return;
+    if (!more && overrideBudget != null) setBudget(String(max));
     setBusy(true);
     setError("");
     if (!more) {
@@ -208,6 +213,29 @@ function Market() {
       update({ pending: false, error: true });
     }
   }
+  useEffect(() => {
+    if (!autoTrigger?.seq) return;
+    setCompare(false);
+    search(false, autoTrigger.budget);
+  }, [autoTrigger?.seq]);
+
+  function randomPk() {
+    const pool = results.filter((x) => !x.unavailable);
+    if (pool.length < 2) return;
+    const picked = [];
+    const seen = new Set();
+    while (picked.length < 2 && seen.size < pool.length) {
+      const i = Math.floor(Math.random() * pool.length);
+      if (seen.has(i)) continue;
+      seen.add(i);
+      picked.push(pool[i].id);
+    }
+    if (picked.length === 2) {
+      setSelected(picked);
+      switchView(true);
+    }
+  }
+
   function switchView(open) {
     if (open) position.current = window.scrollY;
     setCompare(open);
@@ -278,15 +306,22 @@ function Market() {
             <h2>
               {Number(budget) === limit ? `预算 ${money(limit)}` : `上次搜索：${money(limit)}`}
             </h2>
-            <select
-              aria-label="排序"
-              value={order}
-              onChange={(e) => setOrder(e.target.value)}
-            >
-              <option value="default">来源顺序</option>
-              <option value="low">原标价从低到高</option>
-              <option value="high">原标价从高到低</option>
-            </select>
+            <div className="resultBarActions">
+              {results.length >= 2 && (
+                <button type="button" className="pkBtn" onClick={randomPk}>
+                  <Shuffle size={13} /> 随机 PK
+                </button>
+              )}
+              <select
+                aria-label="排序"
+                value={order}
+                onChange={(e) => setOrder(e.target.value)}
+              >
+                <option value="default">来源顺序</option>
+                <option value="low">原标价从低到高</option>
+                <option value="high">原标价从高到低</option>
+              </select>
+            </div>
           </div>
           <input
             type="search"
@@ -408,43 +443,149 @@ function Market() {
   );
 }
 function Player() {
-  const [club, setClub] = useState(location.hash === "#club");
+  // Default to the live club board so players immediately see real prices & can click right away!
+  const [club, setClub] = useState(location.hash !== "#market");
+  const [preset, setPreset] = useState(null);
+  const [marketTrigger, setMarketTrigger] = useState(null);
+  const [stats, setStats] = useState(null);
+  const panelRef = useRef(null);
+
+  const handleStats = useCallback((next) => setStats(next), []);
+
+  function jumpClub(category, sort = "price_asc") {
+    setClub(true);
+    history.replaceState(null, "", "#club");
+    setPreset({ category, sort, seq: Date.now() });
+    requestAnimationFrame(() =>
+      panelRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }),
+    );
+  }
+
+  function jumpMarket(budget = 1000) {
+    setClub(false);
+    history.replaceState(null, "", "#market");
+    setMarketTrigger({ budget, seq: Date.now() });
+    requestAnimationFrame(() =>
+      panelRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }),
+    );
+  }
+
   return (
     <main>
       <header>
-        <span>
-          <ChevronsUp size={26} strokeWidth={3.5} />
+        <span className="brandLogo">
+          <span className="logoBadge">
+            <Cat size={18} strokeWidth={2.4} />
+          </span>
           比价猫
         </span>
         <a href="?dev">
           其他游戏 <ArrowUpRight size={15} />
         </a>
       </header>
-      <div className="hero">
-        <h1>三角洲行动</h1>
-        <div>账号与陪玩俱乐部比价</div>
-      </div>
-      <div className="panel">
+
+      <section className="bentoHero" aria-label="快速开始比价">
+        <div className="bentoTitle">
+          <h1>三角洲 · 一秒比价</h1>
+          <div className="livePulse">
+            <span className="pulseDot" />
+            {stats
+              ? `在库 ${stats.clubCount} 家俱乐部 · 可直连 ${stats.actionableCount} 条报价`
+              : "正在同步全网公开报价…"}
+          </div>
+        </div>
+
+        <div className="bentoGrid">
+          <button
+            type="button"
+            className="bentoCard bentoPrimary"
+            onClick={() => jumpClub("escort", "cost")}
+          >
+            <span className="bentoIcon">
+              <ShieldCheck size={20} />
+            </span>
+            <strong>护航保底谁最省</strong>
+            <span>
+              {stats?.minEscort != null
+                ? `直连 ${money(stats.minEscort)} 起 · 按千万成本排`
+                : "折合每千万保底成本排行"}
+            </span>
+            <ArrowUpRight size={16} className="bentoArrow" />
+          </button>
+
+          <button
+            type="button"
+            className="bentoCard"
+            onClick={() => jumpClub("experience", "price_asc")}
+          >
+            <span className="bentoIcon">
+              <Zap size={18} />
+            </span>
+            <strong>体验单试水</strong>
+            <span>
+              {stats?.minExp != null
+                ? `${money(stats.minExp)} 起先打一单`
+                : "低门槛尝鲜比价"}
+            </span>
+          </button>
+
+          <button
+            type="button"
+            className="bentoCard"
+            onClick={() => jumpClub("companion", "price_asc")}
+          >
+            <span className="bentoIcon">
+              <Headphones size={18} />
+            </span>
+            <strong>时长陪玩</strong>
+            <span>
+              {stats?.minComp != null
+                ? `${money(stats.minComp)}/h 起横比`
+                : "按小时价格直比"}
+            </span>
+          </button>
+
+          <button
+            type="button"
+            className="bentoCard bentoWide"
+            onClick={() => jumpMarket(1000)}
+          >
+            <span className="bentoIcon">
+              <Sparkles size={18} />
+            </span>
+            <div>
+              <strong>1000 元能买啥账号？</strong>
+              <span>一键拉取公开挂牌价 · 支持核价与 PK 对比</span>
+            </div>
+            <ArrowUpRight size={16} className="bentoArrow" />
+          </button>
+        </div>
+      </section>
+
+      <div className="panel" ref={panelRef}>
         <nav>
-          {["账号行情", "陪玩比价"].map((label, i) => (
+          {[
+            ["账号行情", false, UserRound],
+            ["陪玩比价", true, Headphones],
+          ].map(([label, isClubTab, Icon]) => (
             <button
               key={label}
-              aria-pressed={club === !!i}
+              aria-pressed={club === isClubTab}
               onClick={() => {
-                setClub(!!i);
-                history.replaceState(null, "", i ? "#club" : "#market");
+                setClub(isClubTab);
+                history.replaceState(null, "", isClubTab ? "#club" : "#market");
               }}
             >
-              {i ? <Headphones size={19} /> : <UserRound size={19} />}
+              <Icon size={18} />
               {label}
             </button>
           ))}
         </nav>
         <div hidden={club}>
-          <Market />
+          <Market autoTrigger={marketTrigger} />
         </div>
         <div hidden={!club}>
-          <Club active={club} />
+          <Club active={club} preset={preset} onStats={handleStats} />
         </div>
       </div>
     </main>

@@ -252,3 +252,7 @@ nav button:hover:not(:disabled){color:var(--gp-ink)}
  .searchMain .accent{width:100%;justify-content:center}
  .suggestions button{width:100%;justify-content:space-between}
 }
+/* Spacious 2-column results when execution path sidebar is hidden for regular players */
+.resultsLayout.noAside{grid-template-columns:230px minmax(0,1fr)}
+.resultsLayout.noAside .cards{grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))}
+@media(max-width:900px){.resultsLayout.noAside{grid-template-columns:minmax(0,1fr)}}

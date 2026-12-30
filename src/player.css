@@ -1186,6 +1186,236 @@ output {
   button {
     transition:
       background 0.15s,
+      border-color 0.15s,
+      transform 0.14s ease,
       filter 0.15s;
+  }
+  .bentoCard:active,
+  .pkBtn:active {
+    transform: scale(0.985);
+  }
+}
+
+/* UI UX Pro Max style — interactive Bento quick-start hero & instant PK actions */
+.brandLogo {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 19px;
+  font-weight: 800;
+  letter-spacing: -0.4px;
+  color: #f3f7f5;
+}
+.logoBadge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  background: var(--mint);
+  color: #101617;
+  flex: none;
+}
+.bentoHero {
+  margin: 4px auto 14px;
+  max-width: 780px;
+}
+.bentoTitle {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  margin-bottom: 12px;
+}
+.bentoTitle h1 {
+  font-size: clamp(24px, 4vw, 34px);
+  font-style: normal;
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: -0.6px;
+  margin: 0;
+  color: #fff;
+}
+.livePulse {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12px;
+  color: var(--muted);
+  background: var(--box);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 4px 10px;
+  white-space: nowrap;
+}
+.pulseDot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--mint);
+  flex: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .pulseDot {
+    animation: gp-dot 2s ease-in-out infinite;
+  }
+}
+@keyframes gp-dot {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.45;
+  }
+}
+.bentoGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+.bentoCard {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-start;
+  text-align: left;
+  gap: 4px;
+  padding: 13px 14px;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  background: var(--box);
+  color: #f3f7f5;
+  min-height: 86px;
+}
+.bentoCard:hover:not(:disabled) {
+  border-color: #6d9248;
+  filter: none;
+  text-decoration: none;
+}
+.bentoIcon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+  background: #101617;
+  border: 1px solid var(--line);
+  color: var(--mint);
+  margin-bottom: 2px;
+  flex: none;
+}
+.bentoCard strong {
+  font-size: 14px;
+  font-weight: 700;
+  color: #fff;
+  line-height: 1.3;
+}
+.bentoCard span {
+  font-size: 12px;
+  color: var(--muted);
+  font-weight: 400;
+  line-height: 1.4;
+}
+.bentoArrow {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  color: var(--muted);
+}
+.bentoPrimary {
+  background: #1b281c;
+  border-color: #5b7e3c;
+}
+.bentoPrimary .bentoIcon {
+  background: var(--mint);
+  color: #101617;
+  border-color: var(--mint);
+}
+.bentoPrimary .bentoArrow {
+  color: var(--mint);
+}
+.bentoWide {
+  grid-column: 1 / -1;
+  flex-direction: row;
+  align-items: center;
+  min-height: 60px;
+  gap: 12px;
+  padding: 11px 40px 11px 14px;
+}
+.bentoWide > div {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.bentoWide .bentoIcon {
+  margin-bottom: 0;
+  color: #ffcb85;
+  border-color: #6b5636;
+  background: #231e16;
+}
+.bentoWide .bentoArrow {
+  top: 50%;
+  transform: translateY(-50%);
+}
+.panel {
+  margin-top: 4px;
+}
+.resultBarActions {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+}
+.pkBtn {
+  min-height: 32px;
+  padding: 0 10px;
+  border-radius: 999px;
+  border: 1px solid #5b7e3c;
+  background: #1b281c;
+  color: var(--mint);
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.pkBtn:hover:not(:disabled) {
+  background: #233426;
+  text-decoration: none;
+}
+@media (max-width: 620px) {
+  .bentoHero {
+    margin-top: 2px;
+  }
+  .bentoTitle {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+  }
+  .bentoGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .bentoPrimary {
+    grid-column: 1 / -1;
+    min-height: 76px;
+    padding-right: 40px;
+  }
+  .bentoCard {
+    padding: 11px 12px;
+    min-height: 78px;
+  }
+  .bentoWide {
+    padding: 11px 36px 11px 12px;
+  }
+  .resultBar {
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .resultBarActions {
+    margin-left: auto;
   }
 }
