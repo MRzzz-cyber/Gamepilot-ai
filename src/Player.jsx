@@ -17,6 +17,7 @@ import {
 } from "lucide-react";
 import { CatHeroMascot, CatLogo } from "./CatMascot";
 import Landing from "./Landing";
+import Daily from "./Daily.jsx";
 import Club from "./Club";
 import { quote } from "./pricing";
 import "./player.css";
@@ -444,6 +445,7 @@ function Market({ autoTrigger = null }) {
   );
 }
 function initialView() {
+  if (location.hash === "#daily") return "daily";
   if (location.hash === "#club") return "club";
   if (location.hash === "#market") return "market";
   return "home";
@@ -459,7 +461,7 @@ function Player() {
   const handleStats = useCallback((next) => setStats(next), []);
 
   useEffect(() => {
-    const onHash = () => setView(initialView());
+    const onHash = () => { setView(initialView()); window.scrollTo(0, 0); };
     window.addEventListener("hashchange", onHash);
     return () => window.removeEventListener("hashchange", onHash);
   }, []);
@@ -506,6 +508,7 @@ function Player() {
               首页
             </button>
           )}
+          {view === 'home' && <a href="#daily" className="switchPill">比价日报</a>}
           <a href="?dev" className="switchPill">
             其他游戏 <ArrowUpRight size={14} />
           </a>
@@ -520,7 +523,8 @@ function Player() {
         />
       )}
 
-      <div hidden={view === "home"}>
+      {view === 'daily' && <Daily feed={stats?.feed} />}
+      <div hidden={view === "home" || view === 'daily'}>
         <section className="bentoHero animeHero compactHero" aria-label="快速切换比价">
           <div className="bentoGrid">
             <button

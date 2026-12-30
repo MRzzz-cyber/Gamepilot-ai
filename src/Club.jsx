@@ -899,6 +899,7 @@ export default function Club({ active = true, preset = null, onStats = null }) {
     const exps = actionableOffers.filter((x) => x.category === "experience");
     const comps = actionableOffers.filter((x) => x.category === "companion");
     onStats({
+      feed: data,
       clubCount: data.club_count || 0,
       actionableCount: actionableOffers.length,
       minEscort: escorts.length ? Math.min(...escorts.map((x) => x.price)) : null,
